@@ -1,7 +1,7 @@
 {
   "name": "reference-board",
   "productName": "Reference Board",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Infinite canvas for reference images",
   "main": "app/main.js",
   "author": "Reference Board",

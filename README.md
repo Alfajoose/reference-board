@@ -1,10 +1,11 @@
 # Reference Board
 
-An infinite canvas for reference images, for Windows. Drop, paste or add images, then move, scale, rotate, flip, grayscale and pack them, pick colours with an eyedropper, and add text notes. Boards save automatically.
+An infinite canvas for reference images, for Windows. Drop, paste or add images, GIFs and videos (MP4, WebM, MOV), then move, scale, rotate, flip, grayscale and pack them, pick colours with an eyedropper, and add text notes. Boards save automatically.
 
 ## Windows features
 
 - **Pin on top** keeps the window above other apps.
+- **Videos and GIFs** play on the board: pause, scrub, sound on or off, speed, and frame stepping with , and . keys.
 - **Borderless window** (⋯ menu) hides the title bar; drag by the toolbar.
 - **Ctrl+Shift+R** (⋯ menu) shows or hides the board from any app.
 - PNG export and board files use the normal Windows Save dialog.

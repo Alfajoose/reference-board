@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reference board</title>
-<meta name="claude:search" content="A reference image board on an infinite canvas, in the spirit of PureRef or a moodboard app. Drop, paste or add images, then move, scale, rotate, flip, grayscale and pack them, pick colours with an eyedropper, and add text notes. Boards save in the browser and export as a board file or a PNG, and it installs as a Windows or Mac app that can stay pinned on top.">
+<meta name="claude:search" content="A reference image board on an infinite canvas, in the spirit of PureRef or a moodboard app. Drop, paste or add images, GIFs and videos, then move, scale, rotate, flip, grayscale and pack them, play and scrub videos, pick colours with an eyedropper, and add text notes. Boards save in the browser and export as a board file or a PNG, and it installs as a Windows or Mac app that can stay pinned on top.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
@@ -40,7 +40,13 @@ button,input,select{font:inherit;color:inherit}
 #stage.pick{cursor:crosshair}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 .it{position:absolute;left:0;top:0;box-shadow:0 2px 10px rgb(0 0 0/.25)}
-.it img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.it img,.it video,.it canvas{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.it.paused::after{content:"";position:absolute;left:50%;top:50%;border-style:solid;border-color:transparent transparent transparent rgb(255 255 255/.92);border-width:calc(20px / var(--z,1) / var(--s,1)) 0 calc(20px / var(--z,1) / var(--s,1)) calc(32px / var(--z,1) / var(--s,1));transform:translate(-35%,-50%);filter:drop-shadow(0 1px 4px rgb(0 0 0/.6));pointer-events:none}
+.media{display:none;align-items:center;gap:2px;flex:none}.media.on{display:flex}
+#seek{width:130px;accent-color:var(--acc);height:44px;flex:none}
+#mTime{min-width:86px;font-variant-numeric:tabular-nums}
+#mRate{min-width:52px;font-variant-numeric:tabular-nums;font-size:14px}
+.media.gif #seek,.media.gif #mTime,.media.gif #mMute,.media.gif #mRate{display:none}
 .it.on{outline:calc(2px / var(--z,1)) solid var(--acc)}
 .it.note{background:var(--note);color:var(--noteink);padding:16px 18px;font-size:20px;line-height:1.35;border-radius:4px;box-shadow:0 2px 8px rgb(0 0 0/.18)}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;min-height:1.35em}
@@ -115,6 +121,10 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 4H7l3-4z"/><path d="M12 13v8"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-win" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
 </svg>
 
@@ -124,7 +134,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <select id="boards" aria-label="Switch board"></select>
   <div class="tools">
     <span class="sep"></span>
-    <button class="b" id="addImg" title="Add images"><svg class="i"><use href="#i-add"/></svg><span class="lbl">Add images</span></button>
+    <button class="b" id="addImg" title="Add images, GIFs or videos"><svg class="i"><use href="#i-add"/></svg><span class="lbl">Add media</span></button>
     <button class="b" id="addNote" title="Add note (T)"><svg class="i"><use href="#i-note"/></svg><span class="lbl">Note</span></button>
     <button class="b" id="pick" title="Eyedropper (I)"><svg class="i"><use href="#i-pick"/></svg><span class="lbl">Pick colour</span></button>
     <button class="b" id="pack" title="Pack images (P)"><svg class="i"><use href="#i-pack"/></svg><span class="lbl">Pack</span></button>
@@ -148,12 +158,13 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <div id="ov"><div class="h nw" data-c="0"></div><div class="h ne" data-c="1"></div><div class="h se" data-c="2"></div><div class="h sw" data-c="3"></div><div class="rot"></div></div>
 </div>
 
-<div id="hint">Drop or paste images. Wheel zooms, right-drag or Space-drag pans.</div>
+<div id="hint">Drop or paste images, GIFs or videos. Wheel zooms, right-drag or Space-drag pans.</div>
 
 <div class="float" id="sw" aria-label="Picked colours"></div>
 
 <div class="float" id="selbar">
   <span class="cnt" id="cnt">1 selected</span>
+  <span class="media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span class="cnt" id="mTime">0:00</span><button class="b" id="mMute" title="Sound on or off (M)"><svg class="i"><use href="#i-mute"/></svg></button><button class="b" id="mRate" title="Playback speed">1×</button><span class="sep"></span></span>
   <button class="b" data-a="fh" title="Flip horizontal (H)"><svg class="i"><use href="#i-fh"/></svg></button>
   <button class="b" data-a="fv" title="Flip vertical (V)"><svg class="i"><use href="#i-fv"/></svg></button>
   <button class="b" data-a="gray" title="Grayscale (G)"><svg class="i"><use href="#i-gray"/></svg></button>
@@ -183,15 +194,15 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 </div>
 
 <div id="loupe"><i id="lsw"></i><span id="lhex">#000000</span></div>
-<div id="drop">Drop images to add them</div>
+<div id="drop">Drop images or videos to add them</div>
 <div id="toast" role="status"></div>
-<input type="file" id="fileImg" accept="image/*" multiple hidden>
+<input type="file" id="fileImg" accept="image/*,video/*,.mp4,.webm,.mov,.m4v" multiple hidden>
 <input type="file" id="fileBoard" accept=".json,application/json" hidden>
 
 <dialog id="helpDlg">
   <h2>Shortcuts</h2>
   <dl class="keys">
-    <dt>Drop, paste, Add</dt><dd>Add images; pasted text becomes a note</dd>
+    <dt>Drop, paste, Add</dt><dd>Add images, GIFs and videos (MP4, WebM, MOV); pasted text becomes a note</dd>
     <dt>Wheel, pinch</dt><dd>Zoom at the cursor</dd>
     <dt>Right or middle drag, Space drag</dt><dd>Pan; on touch, drag the empty canvas</dd>
     <dt>Drag empty canvas</dt><dd>Box-select; Shift-click adds to the selection</dd>
@@ -199,6 +210,8 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
     <dt>Top handle</dt><dd>Rotate; hold Shift to snap to 15°</dd>
     <dt>Alt drag</dt><dd>Duplicate while moving</dd>
     <dt>Double-click</dt><dd>Zoom to an image, or edit a note</dd>
+    <dt>K / M</dt><dd>Play or pause the selected video or GIF; sound on or off</dd>
+    <dt>, / .</dt><dd>Step a video back or forward one frame</dd>
     <dt>H / V / G</dt><dd>Flip horizontal, flip vertical, grayscale</dd>
     <dt>I</dt><dd>Eyedropper: click an image to copy its colour</dd>
     <dt>P</dt><dd>Pack selected images (or all) into tidy rows</dd>
@@ -270,7 +283,8 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 async function urlFor(img){if(urls.has(img))return urls.get(img);const b=await getImg(img);if(!b)return '';const u=URL.createObjectURL(b);urls.set(img,u);return u}
 function mk(it){
   const el=document.createElement('div');el.className='it '+it.t;el.dataset.id=it.id;
-  if(it.t==='img'){const im=document.createElement('img');im.draggable=false;im.alt='';el.append(im);urlFor(it.img).then(u=>{if(u)im.src=u})}
+  if(it.t==='img'){const im=document.createElement('img');im.draggable=false;im.alt='';im.onload=()=>syncMedia(byId(it.id));el.append(im);urlFor(it.img).then(u=>{if(u)im.src=u})}
+  else if(it.t==='vid'){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=!it.pz;v.preload='auto';v.addEventListener('loadeddata',()=>syncMedia(byId(it.id)));el.append(v);urlFor(it.img).then(u=>{if(u)v.src=u})}
   else{const p=document.createElement('div');p.className='txt';el.append(p)}
   world.append(el);els.set(it.id,el);return el}
 function place(it,i){
@@ -280,9 +294,19 @@ function place(it,i){
   else el.style.height=it.h+'px';
   const sx=it.s*(it.fx?-1:1),sy=it.s*(it.fy?-1:1);
   el.style.transform=`translate(${it.x-it.w/2}px,${it.y-it.h/2}px) rotate(${it.r}rad) scale(${sx},${sy})`;
-  el.style.opacity=it.o;el.style.filter=it.g?'grayscale(1)':'';
+  el.style.opacity=it.o;el.style.filter=it.g?'grayscale(1)':'';el.style.setProperty('--s',it.s);if(it.t==='vid'||it.gif)syncMedia(it);
   if(i!=null)el.style.zIndex=i;
   el.classList.toggle('on',sel.has(it.id)&&sel.size>1)}
+function syncMedia(it){
+  if(!it)return;const el=els.get(it.id);if(!el)return;
+  if(it.t==='vid'){const v=el.firstChild;v.muted=it.mu!==0;if(v.playbackRate!==(it.rate||1))v.playbackRate=it.rate||1;
+    if(it.pz){if(!v.paused)v.pause()}else if(v.paused&&v.readyState>=2)v.play().catch(()=>{if(!v.muted)return;})}
+  if(it.gif){const im=el.firstChild;let cv=el.querySelector('canvas');
+    if(it.pz&&!cv&&im.complete&&im.naturalWidth){cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);el.append(cv);im.style.display='none'}
+    if(!it.pz&&cv){cv.remove();im.style.display=''}}
+  el.classList.toggle('paused',!!it.pz)}
+function drawable(it){const el=els.get(it.id);if(!el)return null;const c=el.querySelector('canvas');if(c)return c;const m=el.firstChild;
+  if(m.tagName==='VIDEO')return m.readyState>=2?m:null;return m.tagName==='IMG'&&m.complete&&m.naturalWidth?m:null}
 function renderAll(){
   const ids=new Set(items.map(i=>i.id));
   for(const[id,el]of els)if(!ids.has(id)){el.remove();els.delete(id)}
@@ -314,6 +338,8 @@ function selbar(){
   bar.style.display=n&&!editing?'flex':'none';$('#hint').style.display=n||!items.length||board?.sw?.length?'none':'';
   if(!n)return;
   $('#cnt').textContent=n+' selected';
+  const mi=mediaItem(),md=$('#media');md.classList.toggle('on',!!mi);$('#cnt').style.display=mi?'none':'';
+  if(mi){md.classList.toggle('gif',!!mi.gif);$('#mPlay use').setAttribute('href',mi.pz?'#i-play':'#i-pause');$('#mMute use').setAttribute('href',mi.mu===0?'#i-sound':'#i-mute');$('#mRate').textContent=(mi.rate||1)+'×'}
   const l=selItems();$('#op').value=Math.round((l[0]?.o??1)*100);
   bar.querySelector('[data-a=gray]').classList.toggle('on',l.every(i=>i.g))}
 
@@ -329,21 +355,27 @@ function fitTo(list,pad){pad=pad??Math.min(60,sRect().width*.05);
 function center(){const r=sRect();return toWorld(r.left+r.width/2,r.top+r.height/2)}
 
 /* ---------- adding ---------- */
-function loadDims(blob){return new Promise(res=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>res({w:im.naturalWidth,h:im.naturalHeight,u});im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
+const isVid=f=>f.type.startsWith('video/')||/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name||'');
+const isMedia=f=>f.type.startsWith('image/')||isVid(f);
+function loadDims(blob,vid){return new Promise(res=>{const u=URL.createObjectURL(blob);const m=document.createElement(vid?'video':'img');
+  const ok=()=>res({w:vid?m.videoWidth:m.naturalWidth,h:vid?m.videoHeight:m.naturalHeight,u});const bad=()=>{URL.revokeObjectURL(u);res(null)};
+  if(vid){m.preload='metadata';m.muted=true;m.onloadedmetadata=()=>m.videoWidth?ok():bad();m.onerror=bad}else{m.onload=ok;m.onerror=bad}
+  m.src=u})}
 async function addFiles(files,at){
-  const imgs=[...files].filter(f=>f.type.startsWith('image/'));
-  if(!imgs.length){toast('Those files are not images');return}
+  const imgs=[...files].filter(isMedia);
+  if(!imgs.length){toast('Those files are not images or videos');return}
+  let failed=0;
   const before=snap();const p=at||center();let x=p.x;const added=[];
   for(const f of imgs){
-    const d=await loadDims(f);if(!d)continue;
+    const vid=isVid(f);const d=await loadDims(f,vid);if(!d){failed++;continue}
     const id=uid();await putImg(id,f);urls.set(id,d.u);
     const s=Math.min(1,600/Math.max(d.w,d.h)/Math.max(view.z,.25)*1);
-    const it={id:uid(),t:'img',img:id,x:0,y:p.y,w:d.w,h:d.h,s,r:0,fx:0,fy:0,g:0,o:1};
+    const it={id:uid(),t:vid?'vid':'img',img:id,x:0,y:p.y,w:d.w,h:d.h,s,r:0,fx:0,fy:0,g:0,o:1};if(vid){it.mu=1;it.rate=1;it.pz=0}else if(f.type==='image/gif'){it.gif=1;it.pz=0}
     it.x=x+d.w*s/2;x+=d.w*s+16;added.push(it)}
-  if(!added.length){toast('Could not read those images');return}
+  if(!added.length){toast(failed?'That format can’t be played here. Try MP4 or WebM':'Could not read those files');return}
   const shift=(x-16-p.x)/2;for(const it of added){it.x-=shift;items.push(it)}
   sel=new Set(added.map(i=>i.id));renderAll();record(before);
-  toast(added.length===1?'Image added':added.length+' images added')}
+  toast((added.length===1?'Added':added.length+' items added')+(failed?'; '+failed+' could not be read':''))}
 function addNote(text,at){
   const before=snap();const p=at||center();
   const it={id:uid(),t:'note',x:p.x,y:p.y,w:280,h:60,s:1/Math.max(view.z,.2),r:0,fx:0,fy:0,g:0,o:1,text:text||''};
@@ -366,18 +398,18 @@ function startEdit(id){
 /* ---------- actions ---------- */
 function act(a){
   const l=selItems();if(!l.length&&a!=='all')return;const before=snap();
-  if(a==='fh')l.forEach(i=>{if(i.t==='img')i.fx=i.fx?0:1});
-  if(a==='fv')l.forEach(i=>{if(i.t==='img')i.fy=i.fy?0:1});
+  if(a==='fh')l.forEach(i=>{if(i.t!=='note')i.fx=i.fx?0:1});
+  if(a==='fv')l.forEach(i=>{if(i.t!=='note')i.fy=i.fy?0:1});
   if(a==='gray'){const v=l.every(i=>i.g)?0:1;l.forEach(i=>i.g=v)}
   if(a==='rot0')l.forEach(i=>{i.r=0;i.fx=0;i.fy=0});
-  if(a==='ht'){const im=l.filter(i=>i.t==='img');if(im.length<2){toast('Select two or more images');return}const t=im.reduce((s,i)=>s+i.h*i.s,0)/im.length;im.forEach(i=>i.s=t/i.h)}
+  if(a==='ht'){const im=l.filter(i=>i.t!=='note');if(im.length<2){toast('Select two or more images');return}const t=im.reduce((s,i)=>s+i.h*i.s,0)/im.length;im.forEach(i=>i.s=t/i.h)}
   if(a==='front'){items=items.filter(i=>!sel.has(i.id)).concat(l)}
   if(a==='back'){items=l.concat(items.filter(i=>!sel.has(i.id)))}
   if(a==='dup'){const c=l.map(i=>({...i,id:uid(),x:i.x+24/view.z,y:i.y+24/view.z}));items.push(...c);sel=new Set(c.map(i=>i.id))}
   if(a==='del'){items=items.filter(i=>!sel.has(i.id));sel.clear()}
   renderAll();record(before)}
 function pack(){
-  const before=snap();let l=selItems().filter(i=>i.t==='img');if(l.length<2)l=items.filter(i=>i.t==='img');if(!l.length)return;
+  const before=snap();let l=selItems().filter(i=>i.t!=='note');if(l.length<2)l=items.filter(i=>i.t!=='note');if(!l.length)return;
   const b0=aabb(l),gap=16;
   const bs=l.map(it=>{const b=aabb([it]);return{it,w:b.x1-b.x0,h:b.y1-b.y0}});
   const area=bs.reduce((s,b)=>s+(b.w+gap)*(b.h+gap),0),maxW=Math.max(Math.sqrt(area)*1.35,...bs.map(b=>b.w));
@@ -387,19 +419,21 @@ function pack(){
 
 /* ---------- eyedropper ---------- */
 function sampler(it){
-  if(samplers.has(it.img))return samplers.get(it.img);
-  const el=els.get(it.id)?.firstChild;if(!el||!el.complete||!el.naturalWidth)return null;
-  const k=Math.min(1,1024/Math.max(el.naturalWidth,el.naturalHeight));
-  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(el.naturalWidth*k));cv.height=Math.max(1,Math.round(el.naturalHeight*k));
+  const live=it.t==='vid'||it.gif;
+  if(!live&&samplers.has(it.img))return samplers.get(it.img);
+  const el=drawable(it);if(!el)return null;
+  const nw=el.videoWidth||el.naturalWidth||el.width,nh=el.videoHeight||el.naturalHeight||el.height;
+  const k=Math.min(1,(live?512:1024)/Math.max(nw,nh));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(nw*k));cv.height=Math.max(1,Math.round(nh*k));
   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(el,0,0,cv.width,cv.height);
-  const s={cx,w:cv.width,h:cv.height};samplers.set(it.img,s);return s}
+  const s={cx,w:cv.width,h:cv.height};if(!live)samplers.set(it.img,s);return s}
 function colorAt(cx,cy){
   const p=toWorld(cx,cy);
   for(let i=items.length-1;i>=0;i--){const it=items[i];
     const dx=p.x-it.x,dy=p.y-it.y,c=Math.cos(-it.r),s=Math.sin(-it.r);
     let lx=(dx*c-dy*s)/it.s,ly=(dx*s+dy*c)/it.s;
     if(Math.abs(lx)>it.w/2||Math.abs(ly)>it.h/2)continue;
-    if(it.t!=='img')return null;
+    if(it.t==='note')return null;
     if(it.fx)lx=-lx;if(it.fy)ly=-ly;
     const sm=sampler(it);if(!sm)return null;
     const px=clamp(Math.floor((lx/it.w+.5)*sm.w),0,sm.w-1),py=clamp(Math.floor((ly/it.h+.5)*sm.h),0,sm.h-1);
@@ -480,6 +514,23 @@ stage.addEventListener('wheel',e=>{e.preventDefault();const r=sRect(),sx=e.clien
   if(e.ctrlKey||e.metaKey||mouse){const d=e.deltaMode===1?e.deltaY*33:e.deltaY;zoomAt(sx,sy,Math.exp(-d*(e.ctrlKey?.01:.0018)))}
   else{view.x-=e.deltaX;view.y-=e.deltaY;applyView();save()}},{passive:false});
 
+/* ---------- video and GIF controls ---------- */
+function mediaItem(){const l=selItems();return l.length===1&&(l[0].t==='vid'||l[0].gif)?l[0]:null}
+const vidEl=it=>els.get(it.id)?.querySelector('video');
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function togglePlay(){const it=mediaItem();if(!it)return;it.pz=it.pz?0:1;syncMedia(it);selbar();save()}
+function toggleMute(){const it=mediaItem();if(!it||it.t!=='vid')return;it.mu=it.mu===0?1:0;syncMedia(it);selbar();save();if(it.mu===0&&it.pz)toast('Sound on. Press play to hear it')}
+function step(d){const it=mediaItem(),v=it&&vidEl(it);if(!v||!v.duration)return;if(!it.pz){it.pz=1;syncMedia(it);selbar();save()}v.currentTime=clamp(v.currentTime+d,0,v.duration)}
+$('#mPlay').onclick=togglePlay;$('#mMute').onclick=toggleMute;
+$('#mRate').onclick=()=>{const it=mediaItem();if(!it)return;const r=[.25,.5,1,1.5,2];it.rate=r[(r.indexOf(it.rate||1)+1)%r.length];syncMedia(it);selbar();save()};
+let seeking=false;
+$('#seek').addEventListener('input',e=>{const it=mediaItem(),v=it&&vidEl(it);if(!v||!v.duration)return;seeking=true;v.currentTime=e.target.value/1000*v.duration;$('#mTime').textContent=fmt(v.currentTime)+' / '+fmt(v.duration)});
+$('#seek').addEventListener('change',()=>{seeking=false});
+function tick(){const it=sel.size===1?mediaItem():null;
+  if(it&&it.t==='vid'&&!seeking){const v=vidEl(it);if(v&&v.duration){$('#seek').value=Math.round(v.currentTime/v.duration*1000);$('#mTime').textContent=fmt(v.currentTime)+' / '+fmt(v.duration)}}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
 /* ---------- keyboard ---------- */
 addEventListener('keydown',e=>{
   if(editing||e.target.matches('input,select,textarea,[contenteditable]')){if(e.key==='Escape'&&editing)document.activeElement.blur();return}
@@ -496,6 +547,7 @@ addEventListener('keydown',e=>{
   else if(k==='h')act('fh');else if(k==='v')act('fv');else if(k==='g')act('gray');
   else if(k===']')act('front');else if(k==='[')act('back');
   else if(k==='i')setPick(!picking);
+  else if(k==='k')togglePlay();else if(k==='m')toggleMute();else if(k===',')step(-1/30);else if(k==='.')step(1/30);
   else if(k==='p')pack();
   else if(k==='t'){e.preventDefault();addNote('')}
   else if(k==='0')fitTo(items);else if(k==='f')fitTo(sel.size?selItems():items);
@@ -511,7 +563,7 @@ addEventListener('blur',()=>{space=false;stage.classList.remove('pan')});
 /* ---------- paste and drop ---------- */
 document.addEventListener('paste',e=>{
   if(editing||e.target.matches?.('input,textarea')) return;
-  const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));
+  const files=[...(e.clipboardData?.files||[])].filter(isMedia);
   if(files.length){e.preventDefault();addFiles(files);return}
   const t=e.clipboardData?.getData('text/plain');if(t&&t.trim()){e.preventDefault();addNote(t.trim().slice(0,2000))}});
 let dragN=0;
@@ -607,7 +659,7 @@ $('#expPng').onclick=async()=>{
   for(const it of items){if(!l.includes(it))continue;
     c.save();c.globalAlpha=it.o;c.translate((it.x-b.x0+pad)*f,(it.y-b.y0+pad)*f);c.rotate(it.r);c.scale(it.s*f*(it.fx?-1:1),it.s*f*(it.fy?-1:1));
     if(it.g)c.filter='grayscale(1)';
-    if(it.t==='img'){const im=els.get(it.id)?.firstChild;if(im?.complete&&im.naturalWidth)c.drawImage(im,-it.w/2,-it.h/2,it.w,it.h)}
+    if(it.t!=='note'){const im=drawable(it);if(im)c.drawImage(im,-it.w/2,-it.h/2,it.w,it.h)}
     else{const el=els.get(it.id);const cs=getComputedStyle(el);c.fillStyle=cs.backgroundColor;c.fillRect(-it.w/2,-it.h/2,it.w,it.h);c.fillStyle=cs.color;c.font='20px '+st.fontFamily;c.textBaseline='top';
       let y=-it.h/2+16;for(const para of it.text.split('\n')){let line='';for(const w of para.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>it.w-36&&line){c.fillText(line,-it.w/2+18,y);y+=27;line=w}else line=t}c.fillText(line,-it.w/2+18,y);y+=27}}
     c.restore()}
