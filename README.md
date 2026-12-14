@@ -5,7 +5,7 @@ An infinite canvas for reference images, for Windows. Drop, paste or add images,
 ## Windows features
 
 - **Pin on top** keeps the window above other apps.
-- **Videos and GIFs** play on the board: pause, scrub, sound on or off, speed, and frame stepping with , and . keys.
+- **Videos and GIFs** play on the board, with a frame scrubber, step buttons (hold to keep stepping; , and . keys, Shift for 10 frames), a frame counter, sound on or off and speed.
 - **Borderless window** (⋯ menu) hides the title bar; drag by the toolbar.
 - **Ctrl+Shift+R** (⋯ menu) shows or hides the board from any app.
 - PNG export and board files use the normal Windows Save dialog.
