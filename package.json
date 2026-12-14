@@ -1,0 +1,40 @@
+{
+  "name": "reference-board",
+  "productName": "Reference Board",
+  "version": "1.0.0",
+  "description": "Infinite canvas for reference images",
+  "main": "app/main.js",
+  "author": "Reference Board",
+  "license": "MIT",
+  "scripts": {
+    "dist": "electron-builder --win portable --x64",
+    "dist:installer": "electron-builder --win nsis --x64",
+    "start": "electron ."
+  },
+  "build": {
+    "appId": "app.referenceboard.desktop",
+    "productName": "Reference Board",
+    "files": [
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Reference-Board-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Reference-Board-Portable-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.12"
+  }
+}
