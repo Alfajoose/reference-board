@@ -1,0 +1,36 @@
+name: Build Windows app
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build portable app and installer
+        run: npx electron-builder --win portable nsis --x64 --publish never -c.win.signAndEditExecutable=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Reference-Board-Windows
+          path: dist/*.exe
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
+          body: |
+            **Reference-Board-Setup** installs the app with a Start-menu shortcut.
+            **Reference-Board-Portable** runs without installing: just double-click it.
+
+            Windows may say it protected your PC because the app isn't code-signed: click **More info**, then **Run anyway**.
