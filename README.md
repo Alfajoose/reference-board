@@ -10,6 +10,7 @@ An infinite canvas for reference images, for Windows. Drop, paste or add images,
 - **Frame ruler** under the scrubber with frame numbers; hover it to see the frame under the cursor, or click the frame counter to type a frame to jump to.
 - **Scrub ticks:** a soft click on every frame as you scrub or step, a firmer one on each numbered ruler mark, and a short buzz on devices that can vibrate. Turn it off with Scrub ticks in the ⋯ menu.
 - **Bookmarks:** press N (or the bookmark button) to mark a frame; flags show on the ruler, click one to jump there, and Shift+[ / Shift+] jump between them.
+- **Export a frame** (camera button): save the current frame as a full-size PNG, with or without its drawings, copy it, or add it to the board as a still image.
 - **Drawing on a video or GIF** sticks to the frame you drew it on, and red marks under the scrubber show which frames have drawings.
 - **Borderless window** (⋯ menu) hides the title bar; drag by the toolbar.
 - **Ctrl+Shift+R** (⋯ menu) shows or hides the board from any app.
