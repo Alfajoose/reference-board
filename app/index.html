@@ -230,7 +230,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
     <dt>Ctrl+Shift+R</dt><dd>Show or hide the board from any app (turn on in the ⋯ menu)</dd>
   </dl>
   <p style="color:var(--mut);font-size:14px;margin:14px 0 0">Boards save automatically on this computer. Use Save board file to keep a copy or move a board to another computer.</p>
-  <div class="row"><button class="btn pri" data-close>Done</button></div>
+  <div class="row"><span id="ver" style="margin-right:auto;align-self:center;color:var(--mut);font-size:13px"></span><button class="btn pri" data-close>Done</button></div>
 </dialog>
 
 <dialog id="askDlg">
@@ -771,6 +771,7 @@ if(window.rbUpdate){
     $('#updT').textContent=(ready?'Version ':'Version ')+i.version+(ready?' is ready to install':' is available');
     $('#updGo').textContent=ready?'Restart to update':'Download';$('#upd').classList.add('on')};
   rbUpdate.get().then(show);rbUpdate.on(show);
+  rbUpdate.version().then(v=>{$('#ver').textContent='Version '+v});
   $('#updGo').onclick=async()=>{await flush();rbUpdate.install()};
   $('#updX').onclick=()=>$('#upd').classList.remove('on')}
 

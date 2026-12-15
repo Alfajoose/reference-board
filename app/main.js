@@ -94,6 +94,7 @@ function startUpdates() {
   check(); setInterval(check, 4 * 3600e3);
 }
 ipcMain.handle('update:get', () => updateInfo);
+ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('update:install', () => {
   if (updateInfo?.state === 'ready' && autoUpdater) { setImmediate(() => autoUpdater.quitAndInstall(true, true)); return true; }
   shell.openExternal(RELEASES); return true;

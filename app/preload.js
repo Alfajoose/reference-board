@@ -24,6 +24,7 @@ const downloads = {
 };
 window.rbUpdate = {
   get: () => ipcRenderer.invoke('update:get'),
+  version: () => ipcRenderer.invoke('app:version'),
   on: cb => ipcRenderer.on('update', (e, info) => cb(info)),
   install: () => ipcRenderer.invoke('update:install')
 };
