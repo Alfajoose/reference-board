@@ -6,43 +6,51 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to attach the files to (for example v1.3.0)
+        description: 'Release tag to build (e.g. v2.0.0)'
         required: true
-        default: v1.3.0
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: npm
-      - run: npm ci
-      - name: Build portable app and installer
-        shell: bash
-        run: npx electron-builder --win portable nsis --x64 --publish never -c.win.signAndEditExecutable=true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Reference-Board-Windows
-          path: |
-            dist/*.exe
-            dist/latest.yml
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ inputs.tag || github.ref_name }}
-          files: |
-            dist/*.exe
-            dist/*.blockmap
-            dist/latest.yml
-          body: |
-            **Reference-Board-Setup** installs the app with a Start-menu shortcut and updates itself.
-            **Reference-Board-Portable** runs without installing: just double-click it. It tells you when a new version is out.
 
-            Windows may say it protected your PC because the app isn't code-signed: click **More info**, then **Run anyway**.
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - name: Build installer and update files
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: 'Reference Board ${{ inputs.tag || github.ref_name }}'
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+
+      - name: Add portable exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cp src-tauri/target/release/reference-board.exe "Reference-Board-${TAG#v}-portable.exe"
+          gh release upload "$TAG" "Reference-Board-${TAG#v}-portable.exe" --clobber

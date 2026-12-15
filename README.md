@@ -11,30 +11,33 @@ An infinite canvas for reference images, for Windows. Drop, paste or add images,
 - **Ctrl+Shift+R** (⋯ menu) shows or hides the board from any app.
 - PNG export and board files use the normal Windows Save dialog.
 - **Auto-update:** the installed version (Setup) downloads new releases in the background and asks you to restart. The portable version tells you when a new version is out.
+- **Small:** built with [Tauri](https://tauri.app), so the download is a few MB and uses the WebView2 that comes with Windows.
 
 Press **?** in the app for all shortcuts.
 
 ## Download
 
-Get the latest **Reference-Board-Setup** (installs and updates itself) or **Reference-Board-Portable** (no install) from the [Releases page](https://github.com/Alfajoose/reference-board/releases/latest).
+Get the latest **Reference.Board_x.y.z_x64-setup.exe** (installs and updates itself) or **Reference-Board-x.y.z-portable.exe** (no install) from the [Releases page](https://github.com/Alfajoose/reference-board/releases/latest).
 
 ## Release a new version
 
-Change `version` in `package.json`, commit, and push a matching tag, such as `v1.3.1`. GitHub Actions builds both versions on Windows and publishes them, and installed copies update themselves.
+Change `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, commit, and publish a release with a matching tag, such as `v2.0.1`. GitHub Actions builds it on Windows, attaches the installer, the portable exe and `latest.json`, and installed copies update themselves.
+
+Update files are signed: the repository secret `TAURI_SIGNING_PRIVATE_KEY` holds the private key that matches the public key in `src-tauri/tauri.conf.json`.
 
 ## Build
 
-Needs Node.js 20 or later.
+Needs Node.js 20+ and Rust.
 
 ```bash
 npm install
-npm run dist
+npm run build
 ```
 
-The portable app is written to `dist/Reference-Board-Portable-<version>.exe`. Building the NSIS installer on Linux or macOS also needs Wine; on Windows it works as is.
+The app is written to `src-tauri/target/release/reference-board.exe` and the installer to `src-tauri/target/release/bundle/nsis/`.
 
 ## Files
 
 - `app/index.html` – the board itself
-- `app/main.js` – the Electron window, Save dialogs, pin on top, borderless mode and the global shortcut
-- `app/preload.js` – connects the board to those native features
+- `app/native.js` – connects the board to the native features (pin on top, borderless, Save dialogs, global shortcut, updates)
+- `src-tauri/` – the Tauri (Rust) app: window, Save dialog command, plugins and settings

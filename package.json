@@ -1,51 +1,17 @@
 {
   "name": "reference-board",
   "productName": "Reference Board",
-  "version": "1.4.0",
+  "version": "2.0.0",
+  "private": true,
   "description": "Infinite canvas for reference images",
-  "main": "app/main.js",
-  "author": "Reference Board",
   "license": "MIT",
+  "repository": "https://github.com/Alfajoose/reference-board",
   "scripts": {
-    "dist": "electron-builder --win portable --x64",
-    "dist:installer": "electron-builder --win nsis --x64",
-    "start": "electron ."
-  },
-  "build": {
-    "appId": "app.referenceboard.desktop",
-    "productName": "Reference Board",
-    "files": [
-      "app/**/*"
-    ],
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "icon": "build/icon.png",
-      "signAndEditExecutable": false
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "artifactName": "Reference-Board-Setup-${version}.exe"
-    },
-    "portable": {
-      "artifactName": "Reference-Board-Portable-${version}.exe"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "Alfajoose",
-        "repo": "reference-board"
-      }
-    ]
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
   },
   "devDependencies": {
-    "electron": "^45.7.0",
-    "electron-builder": "^26.0.12"
-  },
-  "dependencies": {
-    "electron-updater": "6.6.2"
-  },
-  "repository": "https://github.com/Alfajoose/reference-board"
+    "@tauri-apps/cli": "2.13.1"
+  }
 }
