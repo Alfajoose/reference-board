@@ -2,6 +2,7 @@ name: Build Windows app
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -13,12 +14,36 @@ permissions:
   contents: write
 
 jobs:
+  # A push to main releases only when the version in tauri.conf.json has no tag yet.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then tag="${{ inputs.tag }}"; build=true
+          elif [ "${{ github.ref_type }}" = tag ]; then tag="${{ github.ref_name }}"; build=true
+          else
+            tag="v$(jq -r .version src-tauri/tauri.conf.json)"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then build=false; else build=true; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "$tag build=$build"
+
   windows:
+    needs: version
+    if: needs.version.outputs.build == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ inputs.tag || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -40,8 +65,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ inputs.tag || github.ref_name }}
-          releaseName: 'Reference Board ${{ inputs.tag || github.ref_name }}'
+          tagName: ${{ needs.version.outputs.tag }}
+          commitish: ${{ github.sha }}
+          releaseName: 'Reference Board ${{ needs.version.outputs.tag }}'
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
@@ -50,7 +76,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           cp src-tauri/target/release/reference-board.exe "Reference-Board-${TAG#v}-portable.exe"
           gh release upload "$TAG" "Reference-Board-${TAG#v}-portable.exe" --clobber

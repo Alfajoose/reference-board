@@ -24,7 +24,7 @@ Get the latest **Reference.Board_x.y.z_x64-setup.exe** (installs and updates its
 
 ## Release a new version
 
-Change `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, commit, and publish a release with a matching tag, such as `v2.0.1`. GitHub Actions builds it on Windows, attaches the installer, the portable exe and `latest.json`, and installed copies update themselves.
+Change `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, commit, and push to `main`. When that version has no tag yet, GitHub Actions creates the `vX.Y.Z` tag and release, builds on Windows, and attaches the installer, the portable exe and `latest.json`; installed copies then update themselves. Pushes that keep the same version don't release anything. Publishing a release by hand with a new tag still works too.
 
 Update files are signed: the repository secret `TAURI_SIGNING_PRIVATE_KEY` holds the private key that matches the public key in `src-tauri/tauri.conf.json`.
 
