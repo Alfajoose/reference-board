@@ -240,6 +240,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <button class="b" id="mOpen"><svg class="i"><use href="#i-up"/></svg>Open board file</button>
   <button class="b app" id="mBorder"><svg class="i"><use href="#i-win"/></svg>Borderless window<span class="chk">On</span></button>
   <button class="b app" id="mKey"><svg class="i"><use href="#i-pin"/></svg>Ctrl+Shift+R shows or hides<span class="chk">On</span></button>
+  <button class="b" id="mTick"><svg class="i"><use href="#i-sound"/></svg>Scrub ticks<span class="chk">On</span></button>
   <button class="b" id="mDel"><svg class="i"><use href="#i-trash"/></svg>Delete this board</button>
 </div>
 
@@ -645,6 +646,7 @@ function cycleMode(){const it=mediaItem();if(!it)return;it.pm=((it.pm||0)+1)%3;s
 function toggleMute(){const it=mediaItem();if(!it||it.t!=='vid')return;it.mu=it.mu===0?1:0;syncMedia(it);selbar();save()}
 function goFrame(it,f){
   const inf=mInfo(it);if(!inf)return;f=clamp(f,0,inf.n-1);
+  if(f!==inf.f)scrubTick(f===0||f===inf.n-1||(f+1)%($('#ruler')._step||10)===0);
   if(!it.pz){it.pz=1;syncMedia(it);selbar()}
   if(it.t==='vid'){const v=vidEl(it);it.ct=Math.min(v.duration,(f+.5)/fpsOf(it));seekVid(v,it.ct)}
   else{players.get(it.id).draw(f);it.fr=f}
@@ -660,10 +662,21 @@ function showFrame(it){const inf=mInfo(it);if(!inf)return;
   ruler(inf.n);
   if(ml._k!==mk){ml._k=mk;ml.innerHTML=fs.map(f=>`<i style="left:${inf.n>1?f/(inf.n-1)*100:0}%"></i>`).join('')}const sk=$('#seek');sk.max=inf.n-1;if(document.activeElement!==sk||!sk.matches(':active'))sk.value=inf.f;
   $('#mTime').textContent='Frame '+(inf.f+1)+' / '+inf.n+(inf.d?'  ·  '+fmt(inf.t):'')}
+// Scrub ticks: a soft click per frame and a firmer one on each numbered ruler mark,
+// plus a short buzz on devices that can vibrate. Off with Scrub ticks in the menu.
+let actx=null,lastTick=0;
+const ticksOn=()=>lsGet('refboard:tick')!=='0';
+function scrubTick(strong){if(!ticksOn())return;const now=performance.now();if(now-lastTick<20)return;lastTick=now;
+  try{navigator.vibrate?.(strong?12:5)}catch(e){}
+  try{actx??=new AudioContext();if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type='triangle';o.frequency.value=strong?1400:2600;g.gain.setValueAtTime(strong?.14:.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+(strong?.035:.015));
+    o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.05)}catch(e){}}
+$('#mTick').classList.toggle('on',ticksOn());
+$('#mTick').onclick=()=>{lsSet('refboard:tick',ticksOn()?'0':'1');$('#mTick').classList.toggle('on',ticksOn());if(ticksOn())scrubTick(true)};
 // Frame ruler under the scrubber: labelled ticks spaced so the numbers never crowd.
 const NICE=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000];
 function ruler(n){const r=$('#ruler'),W=r.clientWidth;if(!W||r._k===n+'/'+W)return;r._k=n+'/'+W;
-  const ppf=W/Math.max(1,n-1),step=NICE.find(x=>x*ppf>=38)||10000,minor=NICE.find(x=>x*ppf>=5&&step%x===0)||step,at=i=>(n>1?i/(n-1)*100:0).toFixed(3)+'%';let h='';
+  const ppf=W/Math.max(1,n-1),step=r._step=NICE.find(x=>x*ppf>=38)||10000,minor=NICE.find(x=>x*ppf>=5&&step%x===0)||step,at=i=>(n>1?i/(n-1)*100:0).toFixed(3)+'%';let h='';
   for(let f=minor;f<=n;f+=minor)h+=`<i class="${f%step?'':'L'}" style="left:${at(f-1)}"></i>`;
   h+=`<i class="L" style="left:0"></i><b style="left:0;transform:none">1</b>`;
   for(let f=step;f<=n;f+=step)if((f-1)*ppf>=22&&(n-f)*ppf>=12)h+=`<b style="left:${at(f-1)}">${f}</b>`;
