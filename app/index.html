@@ -44,6 +44,9 @@ button,input,select{font:inherit;color:inherit}
 .it img,.it video,.it canvas{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 #media{display:none;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 62px);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}#media.on{display:flex}
 #seekw{position:relative;display:flex;flex-direction:column;flex:none;width:clamp(170px,28vw,360px);padding-top:2px}#marks{position:absolute;left:9px;right:9px;top:4px;height:5px;pointer-events:none}
+#bms{position:absolute;left:9px;right:9px;top:-3px;height:9px;pointer-events:none}#bms i{position:absolute;top:0;width:11px;height:9px;margin-left:-5.5px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:auto;cursor:pointer}#bms i:hover{background:var(--acc)}
+#media #mMark.on{background:none;color:var(--acc)}#media #mMark.on:hover{background:var(--hov)}#mMark.on .i{fill:currentColor}
+.media.noframes #mMark{display:none}
 #ruler{position:relative;height:15px;margin:0 9px;pointer-events:none;font-size:10px;line-height:10px;color:var(--mut);font-variant-numeric:tabular-nums}#ruler i{position:absolute;top:0;width:1px;height:3px;background:currentColor;opacity:.5}#ruler i.L{height:5px;opacity:1}#ruler b{position:absolute;top:5px;transform:translateX(-50%);font-weight:500;white-space:nowrap}
 #fTip{position:fixed;z-index:40;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;pointer-events:none;display:none;white-space:nowrap;font-variant-numeric:tabular-nums}#fTip.on{display:block}
 #mTime{cursor:text;border-radius:8px;padding:0 8px;height:36px;display:flex;align-items:center}#mTime:hover{background:var(--hov)}#mGo{width:92px;height:36px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;padding:0 8px;outline:none}#marks i{position:absolute;width:4px;height:5px;margin-left:-2px;background:var(--acc);border-radius:2px}
@@ -141,6 +144,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 <symbol id="i-ht" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 4H7l3-4z"/><path d="M12 13v8"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-win" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
@@ -216,7 +220,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <button class="b" data-a="del" title="Delete (Del)"><svg class="i"><use href="#i-trash"/></svg></button>
 </div>
 
-<div class="float media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><button class="b" id="mPrev" title="Previous frame (,) — hold to keep stepping"><svg class="i"><use href="#i-prev"/></svg></button><span id="seekw"><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Frame"><span id="marks"></span><span id="ruler"></span></span><button class="b" id="mNext" title="Next frame (.) — hold to keep stepping"><svg class="i"><use href="#i-next"/></svg></button><span class="cnt" id="mTime" role="button" tabindex="0" title="Click to go to a frame">Frame 1 / 1</span><input id="mGo" type="number" min="1" step="1" hidden aria-label="Go to frame"><button class="b" id="mMute" title="Sound on or off (M)"><svg class="i"><use href="#i-mute"/></svg></button><button class="b" id="mMode" title="Play mode: loop, ping-pong or once (L)"><svg class="i"><use href="#i-loop"/></svg><span>Loop</span></button><button class="b" id="mRate" title="Playback speed">1×</button></div>
+<div class="float media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><button class="b" id="mPrev" title="Previous frame (,) — hold to keep stepping"><svg class="i"><use href="#i-prev"/></svg></button><span id="seekw"><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Frame"><span id="marks"></span><span id="bms"></span><span id="ruler"></span></span><button class="b" id="mNext" title="Next frame (.) — hold to keep stepping"><svg class="i"><use href="#i-next"/></svg></button><span class="cnt" id="mTime" role="button" tabindex="0" title="Click to go to a frame">Frame 1 / 1</span><input id="mGo" type="number" min="1" step="1" hidden aria-label="Go to frame"><button class="b" id="mMute" title="Sound on or off (M)"><svg class="i"><use href="#i-mute"/></svg></button><button class="b" id="mMark" title="Bookmark this frame (N); Shift+[ and Shift+] jump between bookmarks"><svg class="i"><use href="#i-mark"/></svg></button><button class="b" id="mMode" title="Play mode: loop, ping-pong or once (L)"><svg class="i"><use href="#i-loop"/></svg><span>Loop</span></button><button class="b" id="mRate" title="Playback speed">1×</button></div>
 
 <div class="float" id="penbar">
   <span class="cnt" id="penT">Draw</span>
@@ -265,6 +269,8 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
     <dt>Double-click</dt><dd>Zoom to an image, or edit a note</dd>
     <dt>B / E / Esc</dt><dd>Draw, erase, back to select. Drawing on an image or video sticks to it; on empty canvas it makes a sketch you can move</dd>
     <dt>K / M</dt><dd>Play or pause the selected video or GIF; sound on or off</dd>
+    <dt>N</dt><dd>Bookmark the current frame of the selected video or GIF, or remove it; click a flag on the ruler to jump there</dd>
+    <dt>Shift+[ / Shift+]</dt><dd>Jump to the previous or next bookmark</dd>
     <dt>L</dt><dd>Play mode for the selected video or GIF: loop, ping-pong or once</dd>
     <dt>, / .</dt><dd>Step the selected video or GIF back or forward one frame; Shift for 10 frames</dd>
     <dt>H / V / G</dt><dd>Flip horizontal, flip vertical, grayscale</dd>
@@ -646,7 +652,7 @@ function cycleMode(){const it=mediaItem();if(!it)return;it.pm=((it.pm||0)+1)%3;s
 function toggleMute(){const it=mediaItem();if(!it||it.t!=='vid')return;it.mu=it.mu===0?1:0;syncMedia(it);selbar();save()}
 function goFrame(it,f){
   const inf=mInfo(it);if(!inf)return;f=clamp(f,0,inf.n-1);
-  if(f!==inf.f)scrubTick(f===0||f===inf.n-1||(f+1)%($('#ruler')._step||10)===0);
+  if(f!==inf.f)scrubTick(f===0||f===inf.n-1||!!it.bm?.includes(f)||(f+1)%($('#ruler')._step||10)===0);
   if(!it.pz){it.pz=1;syncMedia(it);selbar()}
   if(it.t==='vid'){const v=vidEl(it);it.ct=Math.min(v.duration,(f+.5)/fpsOf(it));seekVid(v,it.ct)}
   else{players.get(it.id).draw(f);it.fr=f}
@@ -659,7 +665,9 @@ function seekVid(v,t){
 function step(d){const it=mediaItem(),inf=mInfo(it);if(inf)goFrame(it,inf.f+d)}
 function showFrame(it){const inf=mInfo(it);if(!inf)return;
   const fs=[...new Set((it.ink||[]).filter(k=>k.f!=null).map(k=>k.f))],mk=fs.join()+'/'+inf.n,ml=$('#marks');
-  ruler(inf.n);
+  ruler(inf.n);$('#mMark').classList.toggle('on',!!it.bm?.includes(inf.f));
+  const bk=(it.bm||[]).join()+'/'+inf.n,bl=$('#bms');
+  if(bl._k!==bk){bl._k=bk;bl.innerHTML=(it.bm||[]).filter(f=>f<inf.n).map(f=>`<i data-f="${f}" title="Bookmark · Frame ${f+1}" style="left:${inf.n>1?f/(inf.n-1)*100:0}%"></i>`).join('')}
   if(ml._k!==mk){ml._k=mk;ml.innerHTML=fs.map(f=>`<i style="left:${inf.n>1?f/(inf.n-1)*100:0}%"></i>`).join('')}const sk=$('#seek');sk.max=inf.n-1;if(document.activeElement!==sk||!sk.matches(':active'))sk.value=inf.f;
   $('#mTime').textContent='Frame '+(inf.f+1)+' / '+inf.n+(inf.d?'  ·  '+fmt(inf.t):'')}
 // Scrub ticks: a soft click per frame and a firmer one on each numbered ruler mark,
@@ -685,7 +693,7 @@ function ruler(n){const r=$('#ruler'),W=r.clientWidth;if(!W||r._k===n+'/'+W)retu
 // Frame readout over the scrubber while hovering or dragging.
 function tipAt(it,f){const inf=mInfo(it),t=$('#fTip');if(!inf){t.classList.remove('on');return}f=clamp(f,0,inf.n-1);
   const r=$('#seek').getBoundingClientRect();t.style.left=(r.left+9+(inf.n>1?f/(inf.n-1):0)*(r.width-18))+'px';t.style.top=(r.top-6)+'px';
-  t.textContent='Frame '+(f+1)+(it.t==='vid'?'  ·  '+(f/fpsOf(it)).toFixed(2)+'s':'');t.classList.add('on')}
+  t.textContent='Frame '+(f+1)+(it.t==='vid'?'  ·  '+(f/fpsOf(it)).toFixed(2)+'s':'')+(it.bm?.includes(f)?'  ·  Bookmark':'');t.classList.add('on')}
 {const sk=$('#seek'),hov=e=>{const it=mediaItem(),inf=mInfo(it);if(!inf)return;if(sk.matches(':active')){tipAt(it,+sk.value);return}
     const r=sk.getBoundingClientRect();tipAt(it,Math.round((e.clientX-r.left-9)/(r.width-18)*(inf.n-1)))};
   sk.addEventListener('pointermove',hov);sk.addEventListener('pointerdown',hov);sk.addEventListener('input',()=>{const it=mediaItem();if(it)tipAt(it,+sk.value)});
@@ -697,6 +705,16 @@ function tipAt(it,f){const inf=mInfo(it),t=$('#fTip');if(!inf){t.classList.remov
   tm.addEventListener('click',open);tm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
   go.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();close(true)}else if(e.key==='Escape'){e.preventDefault();close(false)}});
   go.addEventListener('blur',()=>close(true))}
+// Bookmarks (it.bm): frame numbers you can jump between; flags show on the ruler.
+function bmToggle(){const it=mediaItem(),inf=mInfo(it);if(!inf)return;const before=snap(),l=new Set(it.bm||[]);
+  if(l.has(inf.f))l.delete(inf.f);else{l.add(inf.f);if(!it.pz){it.pz=1;pauseHere(it);syncMedia(it);selbar()}}
+  if(l.size)it.bm=[...l].sort((a,b)=>a-b);else delete it.bm;record(before);showFrame(it);toast(l.has(inf.f)?'Bookmarked frame '+(inf.f+1):'Bookmark removed')}
+function bmJump(d){const it=mediaItem(),inf=mInfo(it);if(!inf)return;const l=(it.bm||[]).filter(f=>f<inf.n);
+  if(!l.length){toast('No bookmarks yet: press N to add one');return}
+  const f=d>0?l.find(x=>x>inf.f):[...l].reverse().find(x=>x<inf.f);
+  if(f==null){toast(d>0?'No bookmark after this frame':'No bookmark before this frame');return}goFrame(it,f)}
+$('#mMark').onclick=bmToggle;
+$('#bms').addEventListener('pointerdown',e=>{const f=e.target.dataset?.f;if(f==null)return;e.preventDefault();e.stopPropagation();const it=mediaItem();if(it)goFrame(it,+f)});
 $('#mPlay').onclick=togglePlay;$('#mMode').onclick=cycleMode;$('#mMute').onclick=toggleMute;
 $('#mRate').onclick=()=>{const it=mediaItem();if(!it)return;const r=[.25,.5,1,1.5,2];it.rate=r[(r.indexOf(it.rate||1)+1)%r.length];syncMedia(it);selbar();save()};
 $('#seek').addEventListener('input',e=>{const it=mediaItem();if(it)goFrame(it,+e.target.value)});
@@ -756,7 +774,9 @@ addEventListener('keydown',e=>{
   else if(k==='escape'){if(tool!=='select')setTool('select');else if(picking)setPick(false);else{sel.clear();renderAll()}}
   else if(k==='b')setTool(tool==='draw'?'select':'draw');else if(k==='e')setTool(tool==='erase'?'select':'erase');
   else if(k==='h')act('fh');else if(k==='v')act('fv');else if(k==='g')act('gray');
+  else if(k==='}'||(k===']'&&e.shiftKey))bmJump(1);else if(k==='{'||(k==='['&&e.shiftKey))bmJump(-1);
   else if(k===']')act('front');else if(k==='[')act('back');
+  else if(k==='n'&&mediaItem())bmToggle();
   else if(k==='i')setPick(!picking);
   else if(k==='k')togglePlay();else if(k==='m')toggleMute();else if(k==='l')cycleMode();else if(k===','||k==='<')step(e.shiftKey||k==='<'?-10:-1);else if(k==='.'||k==='>')step(e.shiftKey||k==='>'?10:1);
   else if(k==='p')pack();
