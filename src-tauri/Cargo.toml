@@ -1,6 +1,6 @@
 [package]
 name = "reference-board"
-version = "2.1.0"
+version = "2.2.0"
 description = "Infinite canvas for reference images"
 edition = "2021"
 license = "MIT"

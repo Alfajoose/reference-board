@@ -43,8 +43,11 @@ button,input,select{font:inherit;color:inherit}
 .it{position:absolute;left:0;top:0;box-shadow:0 2px 10px rgb(0 0 0/.25)}
 .it img,.it video,.it canvas{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 #media{display:none;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 62px);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}#media.on{display:flex}
-#seekw{position:relative;display:flex;align-items:center;flex:none}#marks{position:absolute;left:9px;right:9px;bottom:6px;height:5px;pointer-events:none}#marks i{position:absolute;width:4px;height:5px;margin-left:-2px;background:var(--acc);border-radius:2px}
-#seek{width:clamp(120px,22vw,260px);accent-color:var(--acc);height:44px;flex:none}
+#seekw{position:relative;display:flex;flex-direction:column;flex:none;width:clamp(170px,28vw,360px);padding-top:2px}#marks{position:absolute;left:9px;right:9px;top:4px;height:5px;pointer-events:none}
+#ruler{position:relative;height:15px;margin:0 9px;pointer-events:none;font-size:10px;line-height:10px;color:var(--mut);font-variant-numeric:tabular-nums}#ruler i{position:absolute;top:0;width:1px;height:3px;background:currentColor;opacity:.5}#ruler i.L{height:5px;opacity:1}#ruler b{position:absolute;top:5px;transform:translateX(-50%);font-weight:500;white-space:nowrap}
+#fTip{position:fixed;z-index:40;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;pointer-events:none;display:none;white-space:nowrap;font-variant-numeric:tabular-nums}#fTip.on{display:block}
+#mTime{cursor:text;border-radius:8px;padding:0 8px;height:36px;display:flex;align-items:center}#mTime:hover{background:var(--hov)}#mGo{width:92px;height:36px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;padding:0 8px;outline:none}#marks i{position:absolute;width:4px;height:5px;margin-left:-2px;background:var(--acc);border-radius:2px}
+#seek{width:100%;accent-color:var(--acc);height:26px;margin:0;flex:none}
 #mTime{min-width:150px;font-variant-numeric:tabular-nums}
 #mMode{min-width:96px;font-size:14px;gap:6px;padding:0 10px;width:auto}#mMode .i{width:18px;height:18px}
 #mRate{min-width:52px;font-variant-numeric:tabular-nums;font-size:14px}
@@ -213,7 +216,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <button class="b" data-a="del" title="Delete (Del)"><svg class="i"><use href="#i-trash"/></svg></button>
 </div>
 
-<div class="float media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><button class="b" id="mPrev" title="Previous frame (,) — hold to keep stepping"><svg class="i"><use href="#i-prev"/></svg></button><span id="seekw"><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Frame"><span id="marks"></span></span><button class="b" id="mNext" title="Next frame (.) — hold to keep stepping"><svg class="i"><use href="#i-next"/></svg></button><span class="cnt" id="mTime">Frame 1 / 1</span><button class="b" id="mMute" title="Sound on or off (M)"><svg class="i"><use href="#i-mute"/></svg></button><button class="b" id="mMode" title="Play mode: loop, ping-pong or once (L)"><svg class="i"><use href="#i-loop"/></svg><span>Loop</span></button><button class="b" id="mRate" title="Playback speed">1×</button></div>
+<div class="float media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><button class="b" id="mPrev" title="Previous frame (,) — hold to keep stepping"><svg class="i"><use href="#i-prev"/></svg></button><span id="seekw"><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Frame"><span id="marks"></span><span id="ruler"></span></span><button class="b" id="mNext" title="Next frame (.) — hold to keep stepping"><svg class="i"><use href="#i-next"/></svg></button><span class="cnt" id="mTime" role="button" tabindex="0" title="Click to go to a frame">Frame 1 / 1</span><input id="mGo" type="number" min="1" step="1" hidden aria-label="Go to frame"><button class="b" id="mMute" title="Sound on or off (M)"><svg class="i"><use href="#i-mute"/></svg></button><button class="b" id="mMode" title="Play mode: loop, ping-pong or once (L)"><svg class="i"><use href="#i-loop"/></svg><span>Loop</span></button><button class="b" id="mRate" title="Playback speed">1×</button></div>
 
 <div class="float" id="penbar">
   <span class="cnt" id="penT">Draw</span>
@@ -243,6 +246,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 <div id="loupe"><i id="lsw"></i><span id="lhex">#000000</span></div>
 <div id="drop">Drop images or videos to add them</div>
 <div id="toast" role="status"></div>
+<div id="fTip" aria-hidden="true"></div>
 <div id="upd" role="status"><span id="updT">An update is ready</span><button id="updGo">Restart to update</button><button class="x" id="updX" aria-label="Dismiss">×</button></div>
 <input type="file" id="fileImg" accept="image/*,video/*,.mp4,.webm,.mov,.m4v" multiple hidden>
 <input type="file" id="fileBoard" accept=".json,application/json" hidden>
@@ -653,8 +657,33 @@ function seekVid(v,t){
 function step(d){const it=mediaItem(),inf=mInfo(it);if(inf)goFrame(it,inf.f+d)}
 function showFrame(it){const inf=mInfo(it);if(!inf)return;
   const fs=[...new Set((it.ink||[]).filter(k=>k.f!=null).map(k=>k.f))],mk=fs.join()+'/'+inf.n,ml=$('#marks');
+  ruler(inf.n);
   if(ml._k!==mk){ml._k=mk;ml.innerHTML=fs.map(f=>`<i style="left:${inf.n>1?f/(inf.n-1)*100:0}%"></i>`).join('')}const sk=$('#seek');sk.max=inf.n-1;if(document.activeElement!==sk||!sk.matches(':active'))sk.value=inf.f;
   $('#mTime').textContent='Frame '+(inf.f+1)+' / '+inf.n+(inf.d?'  ·  '+fmt(inf.t):'')}
+// Frame ruler under the scrubber: labelled ticks spaced so the numbers never crowd.
+const NICE=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000];
+function ruler(n){const r=$('#ruler'),W=r.clientWidth;if(!W||r._k===n+'/'+W)return;r._k=n+'/'+W;
+  const ppf=W/Math.max(1,n-1),step=NICE.find(x=>x*ppf>=38)||10000,minor=NICE.find(x=>x*ppf>=5&&step%x===0)||step,at=i=>(n>1?i/(n-1)*100:0).toFixed(3)+'%';let h='';
+  for(let f=minor;f<=n;f+=minor)h+=`<i class="${f%step?'':'L'}" style="left:${at(f-1)}"></i>`;
+  h+=`<i class="L" style="left:0"></i><b style="left:0;transform:none">1</b>`;
+  for(let f=step;f<=n;f+=step)if((f-1)*ppf>=22&&(n-f)*ppf>=12)h+=`<b style="left:${at(f-1)}">${f}</b>`;
+  const Lb=Math.floor(n/step)*step;if(n>1&&Lb!==n&&(n-Lb)*ppf>=26)h+=`<b style="left:auto;right:0;transform:none">${n}</b>`;
+  r.innerHTML=h}
+// Frame readout over the scrubber while hovering or dragging.
+function tipAt(it,f){const inf=mInfo(it),t=$('#fTip');if(!inf){t.classList.remove('on');return}f=clamp(f,0,inf.n-1);
+  const r=$('#seek').getBoundingClientRect();t.style.left=(r.left+9+(inf.n>1?f/(inf.n-1):0)*(r.width-18))+'px';t.style.top=(r.top-6)+'px';
+  t.textContent='Frame '+(f+1)+(it.t==='vid'?'  ·  '+(f/fpsOf(it)).toFixed(2)+'s':'');t.classList.add('on')}
+{const sk=$('#seek'),hov=e=>{const it=mediaItem(),inf=mInfo(it);if(!inf)return;if(sk.matches(':active')){tipAt(it,+sk.value);return}
+    const r=sk.getBoundingClientRect();tipAt(it,Math.round((e.clientX-r.left-9)/(r.width-18)*(inf.n-1)))};
+  sk.addEventListener('pointermove',hov);sk.addEventListener('pointerdown',hov);sk.addEventListener('input',()=>{const it=mediaItem();if(it)tipAt(it,+sk.value)});
+  const off=()=>{if(!sk.matches(':active'))$('#fTip').classList.remove('on')};sk.addEventListener('pointerleave',off);addEventListener('pointerup',()=>setTimeout(off))}
+// Click the frame counter to type a frame number.
+{const tm=$('#mTime'),go=$('#mGo');
+  const open=()=>{const it=mediaItem(),inf=mInfo(it);if(!inf)return;go.max=inf.n;go.value=inf.f+1;tm.hidden=true;go.hidden=false;go.focus();go.select()};
+  const close=ok=>{if(go.hidden)return;const it=mediaItem(),v=parseInt(go.value,10);go.hidden=true;tm.hidden=false;if(ok&&it&&v>0)goFrame(it,v-1)};
+  tm.addEventListener('click',open);tm.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+  go.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();close(true)}else if(e.key==='Escape'){e.preventDefault();close(false)}});
+  go.addEventListener('blur',()=>close(true))}
 $('#mPlay').onclick=togglePlay;$('#mMode').onclick=cycleMode;$('#mMute').onclick=toggleMute;
 $('#mRate').onclick=()=>{const it=mediaItem();if(!it)return;const r=[.25,.5,1,1.5,2];it.rate=r[(r.indexOf(it.rate||1)+1)%r.length];syncMedia(it);selbar();save()};
 $('#seek').addEventListener('input',e=>{const it=mediaItem();if(it)goFrame(it,+e.target.value)});
