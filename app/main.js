@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, globalShortcut, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, globalShortcut, shell, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -64,10 +64,45 @@ ipcMain.handle('file:save', async (e, name, bytes) => {
   return true;
 });
 
+/* ---------- updates ----------
+ Installed copies (the Setup build) download updates from GitHub releases and
+ ask to restart. The portable build cannot replace itself, so it only checks
+ the latest release and offers its download page. */
+const RELEASES = 'https://github.com/Alfajoose/reference-board/releases/latest';
+const portable = !!process.env.PORTABLE_EXECUTABLE_DIR;
+let updateInfo = null; // {state:'ready'|'available', version}
+const tell = () => { if (win && updateInfo) win.webContents.send('update', updateInfo); };
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function checkPortable() {
+  try {
+    const r = await net.fetch('https://api.github.com/repos/Alfajoose/reference-board/releases/latest', { headers: { 'User-Agent': 'Reference-Board', Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const v = String((await r.json()).tag_name || '').replace(/^v/, '');
+    if (/^\d+\.\d+\.\d+$/.test(v) && newer(v, app.getVersion())) { updateInfo = { state: 'available', version: v }; tell(); }
+  } catch (e) {}
+}
+let autoUpdater = null;
+function startUpdates() {
+  if (!app.isPackaged) return;
+  if (portable) { checkPortable(); setInterval(checkPortable, 4 * 3600e3); return; }
+  try { ({ autoUpdater } = require('electron-updater')); } catch (e) { return; }
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('update-downloaded', i => { updateInfo = { state: 'ready', version: i.version }; tell(); });
+  autoUpdater.on('error', () => {});
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  check(); setInterval(check, 4 * 3600e3);
+}
+ipcMain.handle('update:get', () => updateInfo);
+ipcMain.handle('update:install', () => {
+  if (updateInfo?.state === 'ready' && autoUpdater) { setImmediate(() => autoUpdater.quitAndInstall(true, true)); return true; }
+  shell.openExternal(RELEASES); return true;
+});
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { win.restore(); win.show(); win.focus(); } });
-  app.whenReady().then(create);
+  app.whenReady().then(() => { create(); startUpdates(); });
   app.on('will-quit', () => globalShortcut.unregisterAll());
   app.on('window-all-closed', () => app.quit());
 }

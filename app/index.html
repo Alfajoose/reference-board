@@ -91,6 +91,9 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 #inst{background:var(--acc);color:#fff;font-weight:600}#inst:hover{background:#e8432f}
 #menu .b.on{background:var(--hov);color:var(--ink)}
 #menu .chk{margin-left:auto;color:var(--acc);font-weight:700;visibility:hidden}#menu .on .chk{visibility:visible}
+#upd{position:fixed;z-index:35;top:66px;right:12px;display:none;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 14px;font-size:14px;box-shadow:0 6px 24px rgb(0 0 0/.3);max-width:calc(100% - 24px)}
+#upd.on{display:flex}#upd button{height:40px;border:0;border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer;background:var(--acc);color:#fff}
+#upd .x{background:none;color:inherit;padding:0 10px;font-size:18px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -198,6 +201,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 <div id="loupe"><i id="lsw"></i><span id="lhex">#000000</span></div>
 <div id="drop">Drop images or videos to add them</div>
 <div id="toast" role="status"></div>
+<div id="upd" role="status"><span id="updT">An update is ready</span><button id="updGo">Restart to update</button><button class="x" id="updX" aria-label="Dismiss">×</button></div>
 <input type="file" id="fileImg" accept="image/*,video/*,.mp4,.webm,.mov,.m4v" multiple hidden>
 <input type="file" id="fileBoard" accept=".json,application/json" hidden>
 
@@ -760,6 +764,15 @@ async function offerInstall(){const i=desk?.install;const st=i?await i.state().c
   desk.window.setOptions(optsFor(pref('pin'),pref('bl'))).catch(()=>{});
   if(pref('key')&&st.shortcuts==='granted'){if(!await regKey()){lsSet('refboard:key','0');syncDesk()}}
 })();
+
+/* ---------- app updates (Windows app only) ---------- */
+if(window.rbUpdate){
+  const show=i=>{if(!i)return;const ready=i.state==='ready';
+    $('#updT').textContent=(ready?'Version ':'Version ')+i.version+(ready?' is ready to install':' is available');
+    $('#updGo').textContent=ready?'Restart to update':'Download';$('#upd').classList.add('on')};
+  rbUpdate.get().then(show);rbUpdate.on(show);
+  $('#updGo').onclick=async()=>{await flush();rbUpdate.install()};
+  $('#updX').onclick=()=>$('#upd').classList.remove('on')}
 
 /* ---------- boot ---------- */
 async function start(){

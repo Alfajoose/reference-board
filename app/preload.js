@@ -22,4 +22,9 @@ const downloads = {
     return ipcRenderer.invoke('file:save', filename, buf);
   }
 };
+window.rbUpdate = {
+  get: () => ipcRenderer.invoke('update:get'),
+  on: cb => ipcRenderer.on('update', (e, info) => cb(info)),
+  install: () => ipcRenderer.invoke('update:install')
+};
 window.claude = { use: async n => (n === 'desktop' ? desktop : n === 'downloads' ? downloads : null) };

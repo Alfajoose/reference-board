@@ -9,8 +9,17 @@ An infinite canvas for reference images, for Windows. Drop, paste or add images,
 - **Borderless window** (⋯ menu) hides the title bar; drag by the toolbar.
 - **Ctrl+Shift+R** (⋯ menu) shows or hides the board from any app.
 - PNG export and board files use the normal Windows Save dialog.
+- **Auto-update:** the installed version (Setup) downloads new releases in the background and asks you to restart. The portable version tells you when a new version is out.
 
 Press **?** in the app for all shortcuts.
+
+## Download
+
+Get the latest **Reference-Board-Setup** (installs and updates itself) or **Reference-Board-Portable** (no install) from the [Releases page](https://github.com/Alfajoose/reference-board/releases/latest).
+
+## Release a new version
+
+Change `version` in `package.json`, commit, and push a matching tag, such as `v1.3.1`. GitHub Actions builds both versions on Windows and publishes them, and installed copies update themselves.
 
 ## Build
 
