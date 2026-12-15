@@ -6,7 +6,8 @@ An infinite canvas for reference images, for Windows. Drop, paste or add images,
 
 - **Pin on top** keeps the window above other apps.
 - **Draw** (B) and **Erase** (E) tools: scribble on images and videos (strokes move, scale, rotate and flip with them) or sketch on empty canvas. Six colours plus a custom one, and a brush size slider.
-- **Videos and GIFs** play on the board, with a live frame scrubber, step buttons (hold to keep stepping; , and . keys, Shift for 10 frames), a frame counter, sound on or off and speed.
+- **Videos and GIFs** play on the board, with a live frame scrubber, step buttons (hold to keep stepping; , and . keys, Shift for 10 frames), a frame counter, sound on or off and speed, and a play mode: **Loop**, **Ping-pong** (forward then backward) or **Once** (L key).
+- **Drawing on a video or GIF** sticks to the frame you drew it on, and red marks under the scrubber show which frames have drawings.
 - **Borderless window** (⋯ menu) hides the title bar; drag by the toolbar.
 - **Ctrl+Shift+R** (⋯ menu) shows or hides the board from any app.
 - PNG export and board files use the normal Windows Save dialog.
