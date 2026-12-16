@@ -61,7 +61,7 @@
   });
 
   // Updates: an installed copy downloads in the background, then offers a restart.
-  // The portable exe can't replace itself, so it links to the release page.
+  // The portable exe downloads the new portable build on request and swaps itself.
   const RELEASES = 'https://github.com/Alfajoose/reference-board/releases/latest';
   let info = null, pending = null;
   const listeners = [];
@@ -86,8 +86,12 @@
     on: cb => listeners.push(cb),
     version: () => T.app.getVersion(),
     install: async () => {
-      if (info?.state === 'ready' && pending) { await pending.install(); await T.process.relaunch(); }
-      else await T.opener.openUrl(RELEASES);
+      if (info?.state === 'ready' && pending) { await pending.install(); await T.process.relaunch(); return; }
+      if (info?.state !== 'available') return;
+      const v = info.version;
+      info = { state: 'downloading', version: v }; emit();
+      try { await invoke('update_portable', { version: v }); }
+      catch (e) { info = { state: 'failed', version: v }; emit(); await T.opener.openUrl(RELEASES); }
     }
   };
 })();

@@ -35,7 +35,9 @@ button,input,select{font:inherit;color:inherit}
 #boards{height:40px;width:40px;border:1px solid var(--line);border-radius:8px;background:var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;appearance:none;-webkit-appearance:none;color:transparent;font-size:16px;flex:none;cursor:pointer}
 #boards option{color:var(--ink);background:var(--bar)}
 .lbl{font-size:14px}
-@media(max-width:900px){.lbl{display:none}#bname{width:110px}}
+@media(max-width:1240px){.lbl{display:none}}
+@media(max-width:900px){#bname{width:auto;flex:0 1 130px;min-width:64px;text-overflow:ellipsis}.tools{flex:0 0 auto;margin-left:auto}#top .b{min-width:38px;padding:0 7px}#top .sep{margin:0 2px}}
+@media(max-width:760px){#redo,#help{display:none}}
 #stage{position:fixed;inset:56px 0 0 0;overflow:hidden;touch-action:none;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.4px);cursor:default;user-select:none;-webkit-user-select:none}
 #stage.pan,#stage.panning{cursor:grab}#stage.panning{cursor:grabbing}
 #stage.pick{cursor:crosshair}
@@ -1029,9 +1031,9 @@ async function offerInstall(){const i=desk?.install;const st=i?await i.state().c
 
 /* ---------- app updates (Windows app only) ---------- */
 if(window.rbUpdate){
-  const show=i=>{if(!i)return;const ready=i.state==='ready';
-    $('#updT').textContent=(ready?'Version ':'Version ')+i.version+(ready?' is ready to install':' is available');
-    $('#updGo').textContent=ready?'Restart to update':'Download';$('#upd').classList.add('on')};
+  const T={ready:['is ready','Restart to update'],available:['is available','Update now'],downloading:['is downloading…',''],failed:['couldn’t be installed here; download it from the page that opened','']};
+  const show=i=>{if(!i||!T[i.state])return;const[t,b]=T[i.state];
+    $('#updT').textContent='Version '+i.version+' '+t;$('#updGo').textContent=b;$('#updGo').hidden=!b;$('#upd').classList.add('on')};
   rbUpdate.get().then(show);rbUpdate.on(show);
   rbUpdate.version().then(v=>{$('#ver').textContent='Version '+v});
   $('#updGo').onclick=async()=>{await flush();rbUpdate.install()};
