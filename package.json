@@ -1,7 +1,7 @@
 {
   "name": "reference-board",
   "productName": "Reference Board",
-  "version": "2.6.1",
+  "version": "2.7.0",
   "private": true,
   "description": "Infinite canvas for reference images",
   "license": "MIT",
