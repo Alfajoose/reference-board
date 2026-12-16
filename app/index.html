@@ -109,6 +109,11 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;border:1px solid var(--l
 .media.noframes #mShot{display:none}
 #menu{position:fixed;top:60px;z-index:30;flex-direction:column;align-items:stretch;padding:6px;display:none;min-width:220px}
 #menu .b{justify-content:flex-start;width:100%}
+body.ah #stage{inset:0}
+body.ah #top,body.ah #dock{transition:transform .22s ease,opacity .22s ease}
+body.ah.hideTop #top{transform:translateY(-100%);opacity:0}body.ah.hideTop #top *{pointer-events:none}
+body.ah.hideBot #dock{transform:translateY(calc(100% + 24px));opacity:0}body.ah.hideBot #dock *{pointer-events:none}
+@media(prefers-reduced-motion:reduce){body.ah #top,body.ah #dock{transition:opacity .15s}body.ah.hideTop #top,body.ah.hideBot #dock{transform:none}}
 body.bl #top{app-region:drag;-webkit-app-region:drag}
 body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-webkit-app-region:no-drag}
 .app,.win{display:none}body.inapp .app{display:inline-flex}body.bl .win{display:inline-flex}
@@ -284,6 +289,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <button class="b" id="mOpen"><svg class="i"><use href="#i-up"/></svg>Open board file</button>
   <button class="b app" id="mBorder"><svg class="i"><use href="#i-win"/></svg>Borderless window<span class="chk">On</span></button>
   <button class="b app" id="mKey"><svg class="i"><use href="#i-pin"/></svg>Ctrl+Shift+R shows or hides<span class="chk">On</span></button>
+  <button class="b" id="mAuto"><svg class="i"><use href="#i-fit"/></svg>Auto-hide toolbars<span class="chk">On</span></button>
   <button class="b" id="mTick"><svg class="i"><use href="#i-sound"/></svg>Scrub ticks<span class="chk">On</span></button>
   <button class="b" id="mDel"><svg class="i"><use href="#i-trash"/></svg>Delete this board</button>
 </div>
@@ -738,6 +744,26 @@ function scrubTick(strong){if(!ticksOn())return;const now=performance.now();if(n
     o.type='triangle';o.frequency.value=strong?1400:2600;g.gain.setValueAtTime(strong?.14:.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+(strong?.035:.015));
     o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.05)}catch(e){}}
 $('#mTick').classList.toggle('on',ticksOn());
+
+// Auto-hide toolbars: the top bar and the bottom bars slide away while you work on
+// the board and come back when the pointer nears that edge or a menu is in use.
+const ah={on:lsGet('refboard:ah')!=='0',x:-1,y:-1,top:false,bot:false,t:0};
+const ahHover=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+function ahBusy(){return !!document.querySelector('dialog[open],.pop.on')||$('#menu').style.display==='flex'||!!document.activeElement?.closest?.('#top,#dock')&&document.activeElement.matches('input:not([type=range]):not([type=color]),select,textarea')}
+function ahUpdate(){const b=document.body,on=ah.on&&ahHover();b.classList.toggle('ah',on);if(!on){b.classList.remove('hideTop','hideBot');return}
+  const busy=ahBusy(),startup=performance.now()<ah.t;
+  const nearTop=ah.y>=0&&ah.y<(b.classList.contains('hideTop')?24:76);
+  const d=$('#dock').getBoundingClientRect(),dTop=Math.min(d.top,innerHeight-80);
+  const nearBot=ah.y>=0&&ah.y>(b.classList.contains('hideBot')?innerHeight-28:dTop-36);
+  b.classList.toggle('hideTop',!(busy||startup||nearTop));
+  b.classList.toggle('hideBot',!(busy||startup||nearBot||tool!=='select'||$('#seek').matches(':active')))}
+ah.t=performance.now()+2500;setTimeout(ahUpdate,2600);
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ah.x=e.clientX;ah.y=e.clientY;ahUpdate()},{passive:true});
+document.addEventListener('pointerleave',()=>{ah.y=-1;ahUpdate()});
+for(const ev of['pointerup','keyup','focusin','focusout','click'])addEventListener(ev,()=>setTimeout(ahUpdate),true);
+$('#mAuto').classList.toggle('on',ah.on);
+$('#mAuto').onclick=()=>{ah.on=!ah.on;lsSet('refboard:ah',ah.on?'1':'0');$('#mAuto').classList.toggle('on',ah.on);ahUpdate()};
+setTimeout(ahUpdate);
 $('#mTick').onclick=()=>{lsSet('refboard:tick',ticksOn()?'0':'1');$('#mTick').classList.toggle('on',ticksOn());if(ticksOn())scrubTick(true)};
 // Frame ruler under the scrubber: labelled ticks spaced so the numbers never crowd.
 const NICE=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000];

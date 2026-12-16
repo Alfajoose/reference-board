@@ -4,6 +4,7 @@ An infinite canvas for reference images, for Windows. Drop, paste or add images,
 
 ## Windows features
 
+- **Auto-hide toolbars:** the top and bottom bars slide away while you work and come back when the mouse nears that edge (turn it off in the ⋯ menu).
 - **Pin on top** keeps the window above other apps.
 - **Draw** (B) and **Erase** (E) tools: scribble on images and videos (strokes move, scale, rotate and flip with them) or sketch on empty canvas. Six colours plus a custom one, and a brush size slider.
 - **Videos and GIFs** play on the board, with a live frame scrubber, step buttons (hold to keep stepping; , and . keys, Shift for 10 frames), a frame counter, sound on or off and speed, and a play mode: **Loop**, **Ping-pong** (forward then backward) or **Once** (L key).
