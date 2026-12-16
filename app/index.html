@@ -343,6 +343,7 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <section><h3>Window</h3>
     <dl class="keys">
       <dt><span class="kk"><kbd>Ctrl+Shift+R</kbd></span></dt><dd>Show or hide from any app (⋯ menu)</dd>
+      <dt><span class="kk"><kbd>Tab</kbd></span></dt><dd>Show or hide all toolbars</dd>
       <dt><span class="kk"><kbd>?</kbd></span></dt><dd>This list</dd>
     </dl></section>
 </div>
@@ -747,21 +748,25 @@ $('#mTick').classList.toggle('on',ticksOn());
 
 // Auto-hide toolbars: the top bar and the bottom bars slide away while you work on
 // the board and come back when the pointer nears that edge or a menu is in use.
-const ah={on:lsGet('refboard:ah')!=='0',x:-1,y:-1,top:false,bot:false,t:0};
+const ah={on:lsGet('refboard:ah')!=='0',x:-1,y:-1,pin:false,t:0};
 const ahHover=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 function ahBusy(){return !!document.querySelector('dialog[open],.pop.on')||$('#menu').style.display==='flex'||!!document.activeElement?.closest?.('#top,#dock')&&document.activeElement.matches('input:not([type=range]):not([type=color]),select,textarea')}
 function ahUpdate(){const b=document.body,on=ah.on&&ahHover();b.classList.toggle('ah',on);if(!on){b.classList.remove('hideTop','hideBot');return}
-  const busy=ahBusy(),startup=performance.now()<ah.t;
-  const nearTop=ah.y>=0&&ah.y<(b.classList.contains('hideTop')?24:76);
+  const busy=ah.pin||ahBusy(),startup=performance.now()<ah.t;
+  const nearTop=ah.y>=0&&ah.y<(b.classList.contains('hideTop')?44:80);
   const d=$('#dock').getBoundingClientRect(),dTop=Math.min(d.top,innerHeight-80);
-  const nearBot=ah.y>=0&&ah.y>(b.classList.contains('hideBot')?innerHeight-28:dTop-36);
+  const nearBot=ah.y>=0&&ah.y>(b.classList.contains('hideBot')?innerHeight-52:dTop-40);
   b.classList.toggle('hideTop',!(busy||startup||nearTop));
   b.classList.toggle('hideBot',!(busy||startup||nearBot||tool!=='select'||$('#seek').matches(':active')))}
 ah.t=performance.now()+2500;setTimeout(ahUpdate,2600);
-addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ah.x=e.clientX;ah.y=e.clientY;ahUpdate()},{passive:true});
-document.addEventListener('pointerleave',()=>{ah.y=-1;ahUpdate()});
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ah.x=e.clientX;ah.y=e.clientY;ahUpdate()},{passive:true});
+// Leaving the window keeps the last position, so overshooting into the title bar
+// or past the bottom edge keeps that bar up. Pens hover too; only touch is ignored.
 for(const ev of['pointerup','keyup','focusin','focusout','click'])addEventListener(ev,()=>setTimeout(ahUpdate),true);
 $('#mAuto').classList.toggle('on',ah.on);
+// Tab shows every bar until pressed again.
+addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||editing||e.target.matches?.('input,select,textarea,[contenteditable]')||document.querySelector('dialog[open]'))return;
+  e.preventDefault();ah.pin=!ah.pin;ahUpdate();if(ah.on&&ahHover())toast(ah.pin?'Toolbars shown. Tab hides them again':'Toolbars hide when not in use')},true);
 $('#mAuto').onclick=()=>{ah.on=!ah.on;lsSet('refboard:ah',ah.on?'1':'0');$('#mAuto').classList.toggle('on',ah.on);ahUpdate()};
 setTimeout(ahUpdate);
 $('#mTick').onclick=()=>{lsSet('refboard:tick',ticksOn()?'0':'1');$('#mTick').classList.toggle('on',ticksOn());if(ticksOn())scrubTick(true)};
