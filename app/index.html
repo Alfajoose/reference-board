@@ -43,7 +43,7 @@ button,input,select{font:inherit;color:inherit}
 .it{position:absolute;left:0;top:0;box-shadow:0 2px 10px rgb(0 0 0/.25)}
 .it img,.it video,.it canvas{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 #media{display:none;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 62px);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}#media.on{display:flex}
-#seekw{position:relative;display:flex;flex-direction:column;flex:none;width:clamp(170px,28vw,360px);padding-top:2px}#marks{position:absolute;left:9px;right:9px;top:4px;height:5px;pointer-events:none}
+#seekw{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-width:90px;padding-top:2px}#marks{position:absolute;left:9px;right:9px;top:4px;height:5px;pointer-events:none}
 #bms{position:absolute;left:9px;right:9px;top:-3px;height:9px;pointer-events:none}#bms i{position:absolute;top:0;width:11px;height:9px;margin-left:-5.5px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:auto;cursor:pointer}#bms i:hover{background:var(--acc)}
 #media #mMark.on{background:none;color:var(--acc)}#media #mMark.on:hover{background:var(--hov)}#mMark.on .i{fill:currentColor}
 .media.noframes #mMark{display:none}
@@ -51,10 +51,8 @@ button,input,select{font:inherit;color:inherit}
 #fTip{position:fixed;z-index:40;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;pointer-events:none;display:none;white-space:nowrap;font-variant-numeric:tabular-nums}#fTip.on{display:block}
 #mTime{cursor:text;border-radius:8px;padding:0 8px;height:36px;display:flex;align-items:center}#mTime:hover{background:var(--hov)}#mGo{width:92px;height:36px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;padding:0 8px;outline:none}#marks i{position:absolute;width:4px;height:5px;margin-left:-2px;background:var(--acc);border-radius:2px}
 #seek{width:100%;accent-color:var(--acc);height:26px;margin:0;flex:none}
-#mTime{min-width:150px;font-variant-numeric:tabular-nums}
-#mMode{min-width:96px;font-size:14px;gap:6px;padding:0 10px;width:auto}#mMode .i{width:18px;height:18px}
-#mRate{min-width:52px;font-variant-numeric:tabular-nums;font-size:14px}
-.media.gif #mMute,.media.noframes #seekw,.media.noframes #mPrev,.media.noframes #mNext,.media.noframes #mTime,.media.noframes #mMode{display:none}
+#mTime{min-width:78px;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.media.noframes #seekw,.media.noframes #mPrev,.media.noframes #mNext,.media.noframes #mTime{display:none}
 .it.on{outline:calc(2px / var(--z,1)) solid var(--acc)}
 .it.note{background:var(--note);color:var(--noteink);padding:16px 18px;font-size:20px;line-height:1.35;border-radius:4px;box-shadow:0 2px 8px rgb(0 0 0/.18)}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;outline:none;min-height:1.35em}
@@ -75,8 +73,8 @@ button,input,select{font:inherit;color:inherit}
 #zoom .pct{min-width:58px;font-variant-numeric:tabular-nums;font-size:14px}
 #hint{position:fixed;left:14px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:5;font-size:13px;color:var(--mut);pointer-events:none;max-width:40%}
 #sw{left:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));display:none;flex-wrap:wrap;max-width:min(320px,40vw)}
-#sw button{width:34px;height:34px;border-radius:7px;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line);cursor:pointer;margin:3px}
-#sw .b{width:auto;height:34px;min-width:34px;box-shadow:none;border:0;margin:3px}
+#sw button{width:28px;height:28px;border-radius:6px;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line);cursor:pointer;margin:3px}
+#sw .b{width:28px;height:28px;min-width:28px;padding:0;box-shadow:none;border:0;margin:3px;color:var(--mut)}#sw .b .i{width:16px;height:16px}
 #loupe{position:fixed;z-index:30;pointer-events:none;display:none;align-items:center;gap:8px;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 6px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px rgb(0 0 0/.25)}
 #loupe i{width:28px;height:28px;border-radius:6px;display:block;box-shadow:0 0 0 1px var(--line)}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
@@ -92,7 +90,14 @@ dialog h2{margin:0 0 12px;font-size:22px;line-height:1.1}
 .btn{height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #pngimg{max-width:100%;max-height:60vh;display:block;margin:8px auto;border-radius:6px}
-#fMenu{position:fixed;z-index:30;flex-direction:column;align-items:stretch;padding:6px;display:none;min-width:240px}#fMenu .b{justify-content:flex-start;width:100%}#fMenu.on{display:flex}
+#dock{position:fixed;z-index:15;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;pointer-events:none}
+#dockTop{flex:0 0 100%;display:flex;justify-content:center;min-width:0}
+#dock .float{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;pointer-events:auto;flex:none}
+#dockMid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}#dockMid>.float{max-width:100%}
+#dock #sw{max-width:min(230px,24vw);padding:3px}
+@media (max-width:780px){#zoom .pct{display:none}#selbar .cnt{display:none}#selbar #op{width:clamp(60px,12vw,110px)}}#dock #media{width:min(620px,100%)}
+.pop{position:fixed;z-index:30;flex-direction:column;align-items:stretch;padding:6px;display:none;min-width:240px}.pop .b{justify-content:flex-start;width:100%;gap:10px;padding:0 12px}.pop.on{display:flex}
+.pop .v{margin-left:auto;padding-left:16px;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
 .media.noframes #mShot{display:none}
 #menu{position:fixed;top:60px;z-index:30;flex-direction:column;align-items:stretch;padding:6px;display:none;min-width:220px}
 #menu .b{justify-content:flex-start;width:100%}
@@ -206,7 +211,10 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 
 <div id="hint">Drop or paste images, GIFs or videos. Wheel zooms, right-drag or Space-drag pans.</div>
 
+<div id="dock">
+<div id="dockTop"><div class="float media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><button class="b" id="mPrev" title="Previous frame (,) — hold to keep stepping"><svg class="i"><use href="#i-prev"/></svg></button><span id="seekw"><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Frame"><span id="marks"></span><span id="bms"></span><span id="ruler"></span></span><button class="b" id="mNext" title="Next frame (.) — hold to keep stepping"><svg class="i"><use href="#i-next"/></svg></button><span class="cnt" id="mTime" role="button" tabindex="0" title="Click to go to a frame">1 / 1</span><input id="mGo" type="number" min="1" step="1" hidden aria-label="Go to frame"><button class="b" id="mMark" title="Bookmark this frame (N); Shift+[ and Shift+] jump between bookmarks"><svg class="i"><use href="#i-mark"/></svg></button><button class="b" id="mShot" title="Export this frame"><svg class="i"><use href="#i-cam"/></svg></button><button class="b" id="mOptB" title="Sound, play mode and speed"><svg class="i"><use href="#i-more"/></svg></button></div></div>
 <div class="float" id="sw" aria-label="Picked colours"></div>
+<div id="dockMid">
 
 <div class="float" id="selbar">
   <span class="cnt" id="cnt">1 selected</span>
@@ -214,17 +222,9 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <button class="b" data-a="fv" title="Flip vertical (V)"><svg class="i"><use href="#i-fv"/></svg></button>
   <button class="b" data-a="gray" title="Grayscale (G)"><svg class="i"><use href="#i-gray"/></svg></button>
   <input type="range" id="op" min="10" max="100" value="100" title="Opacity" aria-label="Opacity">
-  <button class="b" data-a="ht" title="Match heights"><svg class="i"><use href="#i-ht"/></svg></button>
-  <button class="b" data-a="rot0" title="Reset rotation and flips"><svg class="i"><use href="#i-rot"/></svg></button>
-  <button class="b" data-a="front" title="Bring to front (])"><svg class="i"><use href="#i-front"/></svg></button>
-  <button class="b" data-a="back" title="Send to back ([)"><svg class="i"><use href="#i-back"/></svg></button>
-  <button class="b" data-a="ink0" title="Clear drawing on selection"><svg class="i"><use href="#i-inkx"/></svg></button>
-  <button class="b" data-a="dup" title="Duplicate (Ctrl+D)"><svg class="i"><use href="#i-dup"/></svg></button>
+  <button class="b" id="sMoreB" title="More"><svg class="i"><use href="#i-more"/></svg></button>
   <button class="b" data-a="del" title="Delete (Del)"><svg class="i"><use href="#i-trash"/></svg></button>
 </div>
-
-<div class="float media" id="media"><button class="b" id="mPlay" title="Play or pause (K)"><svg class="i"><use href="#i-pause"/></svg></button><button class="b" id="mPrev" title="Previous frame (,) — hold to keep stepping"><svg class="i"><use href="#i-prev"/></svg></button><span id="seekw"><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Frame"><span id="marks"></span><span id="bms"></span><span id="ruler"></span></span><button class="b" id="mNext" title="Next frame (.) — hold to keep stepping"><svg class="i"><use href="#i-next"/></svg></button><span class="cnt" id="mTime" role="button" tabindex="0" title="Click to go to a frame">Frame 1 / 1</span><input id="mGo" type="number" min="1" step="1" hidden aria-label="Go to frame"><button class="b" id="mMute" title="Sound on or off (M)"><svg class="i"><use href="#i-mute"/></svg></button><button class="b" id="mMark" title="Bookmark this frame (N); Shift+[ and Shift+] jump between bookmarks"><svg class="i"><use href="#i-mark"/></svg></button><button class="b" id="mShot" title="Export this frame"><svg class="i"><use href="#i-cam"/></svg></button><button class="b" id="mMode" title="Play mode: loop, ping-pong or once (L)"><svg class="i"><use href="#i-loop"/></svg><span>Loop</span></button><button class="b" id="mRate" title="Playback speed">1×</button></div>
-
 <div class="float" id="penbar">
   <span class="cnt" id="penT">Draw</span>
   <button class="sw on" data-c="#ff4f3a" style="background:#ff4f3a" aria-label="Red"></button><button class="sw" data-c="#ffd23f" style="background:#ffd23f" aria-label="Yellow"></button><button class="sw" data-c="#3ddc84" style="background:#3ddc84" aria-label="Green"></button><button class="sw" data-c="#2f8fff" style="background:#2f8fff" aria-label="Blue"></button><button class="sw" data-c="#ffffff" style="background:#ffffff" aria-label="White"></button><button class="sw" data-c="#111111" style="background:#111111" aria-label="Black"></button>
@@ -233,15 +233,38 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
   <span id="penDot"><i></i></span>
   <button class="b" id="penDone">Done</button>
 </div>
-
+</div>
 <div class="float" id="zoom">
   <button class="b" id="zout" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
   <button class="b pct" id="z100" title="Zoom to 100% (1)">100%</button>
   <button class="b" id="zin" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
   <button class="b" id="fit" title="Fit all (0)"><svg class="i"><use href="#i-fit"/></svg></button>
 </div>
+</div>
+<div class="float pop" id="sMore">
+  <button class="b" data-a="ht"><svg class="i"><use href="#i-ht"/></svg>Match heights</button>
+  <button class="b" data-a="rot0"><svg class="i"><use href="#i-rot"/></svg>Reset rotation and flips</button>
+  <button class="b" data-a="front"><svg class="i"><use href="#i-front"/></svg>Bring to front<span class="v">]</span></button>
+  <button class="b" data-a="back"><svg class="i"><use href="#i-back"/></svg>Send to back<span class="v">[</span></button>
+  <button class="b" data-a="ink0"><svg class="i"><use href="#i-inkx"/></svg>Clear drawing</button>
+  <button class="b" data-a="dup"><svg class="i"><use href="#i-dup"/></svg>Duplicate<span class="v">Ctrl+D</span></button>
+</div>
+<div class="float pop" id="mOpts">
+  <button class="b" id="mMute" title="M"><svg class="i"><use href="#i-mute"/></svg>Sound<span class="v">Off</span></button>
+  <button class="b" id="mMode" title="L"><svg class="i"><use href="#i-loop"/></svg>Play mode<span class="v">Loop</span></button>
+  <button class="b" id="mRate"><svg class="i"><use href="#i-next"/></svg>Speed<span class="v">1×</span></button>
+</div>
 
-<div class="float" id="fMenu">
+
+
+
+
+
+
+
+
+
+<div class="float pop" id="fMenu">
   <button class="b" id="fSave"><svg class="i"><use href="#i-down"/></svg>Save frame as PNG</button>
   <button class="b" id="fSaveInk"><svg class="i"><use href="#i-pen"/></svg>Save frame with drawings</button>
   <button class="b" id="fAdd"><svg class="i"><use href="#i-add"/></svg>Add frame to board</button>
@@ -462,8 +485,9 @@ function selbar(){
   bar.style.display=n&&!editing&&tool==='select'?'flex':'none';$('#hint').style.display=n||!items.length||board?.sw?.length?'none':'';
   if(!n)return;
   $('#cnt').textContent=n+' selected';
-  const mi=tool==='select'?mediaItem():null,md=$('#media');md.classList.toggle('on',!!mi);bar.querySelector('[data-a=ink0]').style.display=selItems().some(i=>i.ink?.length)?'':'none';
-  if(mi){md.classList.toggle('gif',!!mi.gif);md.classList.toggle('noframes',!!mi.gif&&!players.has(mi.id));$('#mPlay use').setAttribute('href',mi.pz?'#i-play':'#i-pause');$('#mMute use').setAttribute('href',mi.mu===0?'#i-sound':'#i-mute');$('#mRate').textContent=(mi.rate||1)+'×';const pm=PM[mi.pm||0];$('#mMode use').setAttribute('href',pm[1]);$('#mMode span').textContent=pm[0]}
+  const mi=tool==='select'?mediaItem():null,md=$('#media');md.classList.toggle('on',!!mi);$('#sMore [data-a=ink0]').hidden=!selItems().some(i=>i.ink?.length);
+  if(mi){md.classList.toggle('gif',!!mi.gif);md.classList.toggle('noframes',!!mi.gif&&!players.has(mi.id));$('#mPlay use').setAttribute('href',mi.pz?'#i-play':'#i-pause');$('#mMute use').setAttribute('href',mi.mu===0?'#i-sound':'#i-mute');$('#mMute .v').textContent=mi.mu===0?'On':'Off';$('#mMute').hidden=!!mi.gif;$('#mRate .v').textContent=(mi.rate||1)+'×';const pm=PM[mi.pm||0];$('#mMode use').setAttribute('href',pm[1]);$('#mMode .v').textContent=pm[0];$('#mMode').hidden=!!mi.gif&&!players.has(mi.id)}
+  else{$('#fMenu').classList.remove('on');$('#mOpts').classList.remove('on')}
   const l=selItems();$('#op').value=Math.round((l[0]?.o??1)*100);
   bar.querySelector('[data-a=gray]').classList.toggle('on',l.every(i=>i.g))}
 
@@ -571,7 +595,7 @@ function renderSw(){
   const sw=board?.sw||[],box=$('#sw');box.replaceChildren();box.style.display=sw.length?'flex':'none';$('#hint').style.display=sw.length||sel.size?'none':'';
   for(const h of sw){const b=document.createElement('button');b.style.background=h;b.title=h+' (click to copy, Shift-click to remove)';b.setAttribute('aria-label','Colour '+h);
     b.onclick=e=>{if(e.shiftKey){board.sw=board.sw.filter(x=>x!==h);renderSw();save();return}copy(h)};box.append(b)}
-  if(sw.length){const c=document.createElement('button');c.className='b';c.textContent='Clear';c.onclick=()=>{board.sw=[];renderSw();save()};box.append(c)}}
+  if(sw.length){const c=document.createElement('button');c.className='b';c.title='Clear picked colours';c.setAttribute('aria-label','Clear picked colours');c.innerHTML='<svg class="i"><use href="#i-x"/></svg>';c.onclick=()=>{board.sw=[];renderSw();save()};box.append(c)}}
 function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copied '+t),()=>toast(t))}catch(e){toast(t)}}
 
 /* ---------- pointer handling ---------- */
@@ -678,7 +702,7 @@ function showFrame(it){const inf=mInfo(it);if(!inf)return;
   const bk=(it.bm||[]).join()+'/'+inf.n,bl=$('#bms');
   if(bl._k!==bk){bl._k=bk;bl.innerHTML=(it.bm||[]).filter(f=>f<inf.n).map(f=>`<i data-f="${f}" title="Bookmark · Frame ${f+1}" style="left:${inf.n>1?f/(inf.n-1)*100:0}%"></i>`).join('')}
   if(ml._k!==mk){ml._k=mk;ml.innerHTML=fs.map(f=>`<i style="left:${inf.n>1?f/(inf.n-1)*100:0}%"></i>`).join('')}const sk=$('#seek');sk.max=inf.n-1;if(document.activeElement!==sk||!sk.matches(':active'))sk.value=inf.f;
-  $('#mTime').textContent='Frame '+(inf.f+1)+' / '+inf.n+(inf.d?'  ·  '+fmt(inf.t):'')}
+  const tx=(inf.f+1)+' / '+inf.n,tm=$('#mTime');if(tm.textContent!==tx){tm.textContent=tx;tm.title='Frame '+(inf.f+1)+' of '+inf.n+(inf.d?' · '+fmt(inf.t):'')+'. Click to go to a frame'}}
 // Scrub ticks: a soft click per frame and a firmer one on each numbered ruler mark,
 // plus a short buzz on devices that can vibrate. Off with Scrub ticks in the menu.
 let actx=null,lastTick=0;
@@ -739,12 +763,17 @@ async function frameShot(it,withInk){
     for(const k of inkOf(it,inf.f)){x.strokeStyle=okC(k.c);x.lineWidth=+k.w||1;x.stroke(new Path2D(pathD(k.p)))}x.restore()}
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));return blob&&{blob,w,h,f:inf.f}}
 const shotName=f=>(board.name.replace(/[^\w\- ]+/g,'').trim()||'Board')+' frame '+(f+1)+'.png';
-function fMenuClose(){$('#fMenu').classList.remove('on')}
-$('#mShot').onclick=e=>{const m=$('#fMenu');if(m.classList.contains('on')){fMenuClose();return}const it=mediaItem(),inf=mInfo(it);if(!inf)return;
-  $('#fSaveInk').hidden=!inkOf(it,inf.f).length;m.classList.add('on');
-  const r=e.currentTarget.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left+r.width/2-m.offsetWidth/2))+'px';m.style.top=(r.top-m.offsetHeight-12)+'px'};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fMenu,#mShot'))fMenuClose()});
-addEventListener('keydown',e=>{if(e.key==='Escape')fMenuClose()});
+// Small menus that open above their button: frame export, media options, more selection actions.
+function popClose(){document.querySelectorAll('.pop.on').forEach(m=>m.classList.remove('on'))}
+function popOpen(m,b){if(m.classList.contains('on')){popClose();return}popClose();m.classList.add('on');const r=b.getBoundingClientRect();
+  m.style.left=clamp(r.left+r.width/2-m.offsetWidth/2,8,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.max(8,r.top-m.offsetHeight-10)+'px'}
+const fMenuClose=popClose;
+$('#mShot').onclick=e=>{const it=mediaItem(),inf=mInfo(it);if(!inf)return;$('#fSaveInk').hidden=!inkOf(it,inf.f).length;popOpen($('#fMenu'),e.currentTarget)};
+$('#mOptB').onclick=e=>popOpen($('#mOpts'),e.currentTarget);
+$('#sMoreB').onclick=e=>popOpen($('#sMore'),e.currentTarget);
+$('#sMore').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){popClose();act(b.dataset.a)}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,#mShot,#mOptB,#sMoreB'))popClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')popClose()});
 async function shotSave(withInk){fMenuClose();const it=mediaItem();if(!it)return;const s=await frameShot(it,withInk);if(!s){toast('Could not read this frame');return}
   const r=await saveFile(shotName(s.f),s.blob);
   if(r===null){$('#pngimg').src=URL.createObjectURL(s.blob);$('#pngDlg').showModal()}else if(r)toast('Frame '+(s.f+1)+' saved')}
