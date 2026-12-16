@@ -85,7 +85,13 @@ button,input,select{font:inherit;color:inherit}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--bar);color:var(--ink);padding:22px 24px;max-width:min(520px,92vw);box-shadow:0 20px 60px rgb(0 0 0/.35)}
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog h2{margin:0 0 12px;font-size:22px;line-height:1.1}
-.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:14px;margin:0}
+#helpDlg{width:1040px;max-width:95vw;padding:18px 22px}#helpDlg h2{margin:0 0 10px}
+.hgrid{columns:3 270px;column-gap:28px}.hgrid section{break-inside:avoid;margin:0 0 12px}
+.hgrid h3{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.keys{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;font-size:13px;margin:0;align-items:center}
+kbd{display:inline-block;min-width:20px;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--bg);font-weight:600;font-size:11.5px;line-height:15px;font-family:inherit;text-align:center;color:var(--ink)}
+.kk{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}.kk i{font-style:normal;color:var(--mut);font-size:12px;font-weight:400}.kt{font-size:12.5px;font-weight:600}
+.hnote{color:var(--mut);font-size:12.5px;margin:2px 0 0}
 .keys dt{font-weight:600;white-space:nowrap}
 .keys dd{margin:0;color:var(--mut)}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
@@ -292,33 +298,50 @@ body.bl #top button,body.bl #top input,body.bl #top select{app-region:no-drag;-w
 
 <dialog id="helpDlg">
   <h2>Shortcuts</h2>
-  <dl class="keys">
-    <dt>Drop, paste, Add</dt><dd>Add images, GIFs and videos (MP4, WebM, MOV); pasted text becomes a note</dd>
-    <dt>Wheel, pinch</dt><dd>Zoom at the cursor</dd>
-    <dt>Right or middle drag, Space drag</dt><dd>Pan; on touch, drag the empty canvas</dd>
-    <dt>Drag empty canvas</dt><dd>Box-select; Shift-click adds to the selection</dd>
-    <dt>Corner handles</dt><dd>Scale; hold Alt to scale from the centre</dd>
-    <dt>Top handle</dt><dd>Rotate; hold Shift to snap to 15°</dd>
-    <dt>Alt drag</dt><dd>Duplicate while moving</dd>
-    <dt>Double-click</dt><dd>Zoom to an image, or edit a note</dd>
-    <dt>B / E / Esc</dt><dd>Draw, erase, back to select. Drawing on an image or video sticks to it; on empty canvas it makes a sketch you can move</dd>
-    <dt>K / M</dt><dd>Play or pause the selected video or GIF; sound on or off</dd>
-    <dt>N</dt><dd>Bookmark the current frame of the selected video or GIF, or remove it; click a flag on the ruler to jump there</dd>
-    <dt>Shift+[ / Shift+]</dt><dd>Jump to the previous or next bookmark</dd>
-    <dt>L</dt><dd>Play mode for the selected video or GIF: loop, ping-pong or once</dd>
-    <dt>, / .</dt><dd>Step the selected video or GIF back or forward one frame; Shift for 10 frames</dd>
-    <dt>H / V / G</dt><dd>Flip horizontal, flip vertical, grayscale</dd>
-    <dt>I</dt><dd>Eyedropper: click an image to copy its colour</dd>
-    <dt>P</dt><dd>Pack selected images (or all) into tidy rows</dd>
-    <dt>T</dt><dd>New note</dd>
-    <dt>] / [</dt><dd>Bring to front, send to back</dd>
-    <dt>0 / F / 1</dt><dd>Fit all, fit selection, zoom 100%</dd>
-    <dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>Undo, redo</dd>
-    <dt>Ctrl+A / Ctrl+D / Del</dt><dd>Select all, duplicate, delete</dd>
-    <dt>Arrows</dt><dd>Nudge; Shift for 10×</dd>
-    <dt>Ctrl+Shift+R</dt><dd>Show or hide the board from any app (turn on in the ⋯ menu)</dd>
-  </dl>
-  <p style="color:var(--mut);font-size:14px;margin:14px 0 0">Boards save automatically on this computer. Use Save board file to keep a copy or move a board to another computer.</p>
+  <div class="hgrid">
+  <section><h3>Canvas</h3>
+    <dl class="keys">
+      <dt><span class="kt">Wheel · pinch</span></dt><dd>Zoom at the cursor</dd>
+      <dt><span class="kt">Right-drag · </span><span class="kk"><kbd>Space</kbd></span><span class="kt"> drag</span></dt><dd>Pan</dd>
+      <dt><span class="kt">Drag empty space</span></dt><dd>Box-select; Shift-click adds</dd>
+      <dt><span class="kt">Double-click</span></dt><dd>Zoom to image · edit note</dd>
+      <dt><span class="kk"><kbd>0</kbd><i>/</i><kbd>F</kbd><i>/</i><kbd>1</kbd></span></dt><dd>Fit all · selection · 100%</dd>
+    </dl></section>
+  <section><h3>Items</h3>
+    <dl class="keys">
+      <dt><span class="kt">Corner · top handle</span></dt><dd>Scale (Alt: from centre) · rotate (Shift: 15°)</dd>
+      <dt><span class="kk"><kbd>Alt</kbd></span><span class="kt"> drag</span></dt><dd>Duplicate while moving</dd>
+      <dt><span class="kk"><kbd>H</kbd><i>/</i><kbd>V</kbd><i>/</i><kbd>G</kbd></span></dt><dd>Flip · flip vertical · grayscale</dd>
+      <dt><span class="kk"><kbd>]</kbd><i>/</i><kbd>[</kbd></span></dt><dd>Front · back</dd>
+      <dt><span class="kk"><kbd>P</kbd></span></dt><dd>Pack into rows</dd>
+      <dt><span class="kk"><kbd>Ctrl+D</kbd><i>/</i><kbd>Del</kbd></span></dt><dd>Duplicate · delete</dd>
+      <dt><span class="kk"><kbd>Ctrl+A</kbd></span></dt><dd>Select all</dd>
+      <dt><span class="kt">Arrows</span></dt><dd>Nudge; Shift for 10×</dd>
+    </dl></section>
+  <section><h3>Tools</h3>
+    <dl class="keys">
+      <dt><span class="kk"><kbd>B</kbd><i>/</i><kbd>E</kbd><i>/</i><kbd>Esc</kbd></span></dt><dd>Draw · erase · select</dd>
+      <dt><span class="kk"><kbd>I</kbd></span></dt><dd>Eyedropper</dd>
+      <dt><span class="kk"><kbd>T</kbd></span></dt><dd>New note</dd>
+      <dt><span class="kk"><kbd>Ctrl+Z</kbd></span></dt><dd>Undo</dd>
+      <dt><span class="kk"><kbd>Ctrl+Shift+Z</kbd></span></dt><dd>Redo</dd>
+    </dl></section>
+  <section><h3>Video and GIF</h3>
+    <dl class="keys">
+      <dt><span class="kk"><kbd>K</kbd><i>/</i><kbd>M</kbd></span></dt><dd>Play/pause · sound</dd>
+      <dt><span class="kk"><kbd>,</kbd><i>/</i><kbd>.</kbd></span></dt><dd>Step a frame; Shift for 10</dd>
+      <dt><span class="kk"><kbd>N</kbd></span></dt><dd>Bookmark this frame</dd>
+      <dt><span class="kk"><kbd>Shift+[</kbd><i>/</i><kbd>Shift+]</kbd></span></dt><dd>Previous · next bookmark</dd>
+      <dt><span class="kk"><kbd>L</kbd></span></dt><dd>Loop · ping-pong · once</dd>
+    </dl></section>
+  <section><h3>Window</h3>
+    <dl class="keys">
+      <dt><span class="kk"><kbd>Ctrl+Shift+R</kbd></span></dt><dd>Show or hide from any app (⋯ menu)</dd>
+      <dt><span class="kk"><kbd>?</kbd></span></dt><dd>This list</dd>
+    </dl></section>
+</div>
+  <p class="hnote">Drop or paste images, GIFs and videos; pasted text becomes a note.</p>
+  <p class="hnote">Boards save automatically on this computer. Use Save board file to keep a copy or move a board to another computer.</p>
   <div class="row"><span id="ver" style="margin-right:auto;align-self:center;color:var(--mut);font-size:13px"></span><button class="btn pri" data-close>Done</button></div>
 </dialog>
 
